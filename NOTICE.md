@@ -6,7 +6,7 @@ The original source files had no copyright headers. Each Java file in this versi
 
 ## Changes
 
-This list covers the changes made by hidefbi on 2026-10-31 and the earlier changes in this repository. It is not a line-by-line history; the git log has that.
+This list covers the changes made by hidefbi in 2026, from the first import in this repository. It is not a line-by-line history; the git log has that.
 
 - The application is renamed to CryptCage, and the package name is now `com.cryptcage`.
 - The vault file has a new format. The data is stored as encrypted blocks with two header slots. The old single-file format is no longer read.
@@ -56,4 +56,4 @@ These are the libraries the app is built with. Each one keeps its own license, a
 ## Dates
 
 - Original work: NoteCrypt Pro, by Ludovico de Nittis.
-- Changes by hidefbi: 2026-10-31 (headers and this notice); earlier changes are dated in the git history.
+- Changes by hidefbi: 2026 (headers and this notice); the git history has the date of each change.
