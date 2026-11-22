@@ -12,10 +12,14 @@ CryptCage has quite a handful of features they include;
 - Create a new note.
 - Tag filter
 - Favorite note
-- Note sorting
+- Drag entries into your own order.
+- Read-only entries, so a note can be viewed but not changed, starred or deleted.
+- Files kept next to your notes.
+- Unlock with a PIN, or with your fingerprint or face.
+- Back up the whole database from the note list menu.
 - The database is encrypted with AES-256 in GCM mode, which also detects any change made to the file. The key is derived from your password with PBKDF2-HMAC-SHA256 (600,000 iterations) and a random salt. A new random nonce is used on every save.
-- Saves are atomic: the file is replaced only after the new version is fully written, so an interrupted save does not corrupt your notes.
-- The app locks itself after a minute in the background, and blocks screenshots unless you turn on Screenshot mode in the settings.
+- Saves are safe: a change only counts once it is fully written, so an interrupted save does not corrupt your notes.
+- The app locks itself after the idle time you set in the settings (5 minutes by default, or never), and when the screen turns off. It blocks screenshots unless you turn on Screenshot mode in the settings.
 - Note search.
 
 **What are the rules for a password?**
@@ -50,7 +54,8 @@ Yes, notes in a database can be shared to other locations or mediums. To share a
 
 **I have note files in my device storage, can I import them into a database?**
 
-- You can import a whole CryptCage database file with the import button on the start screen. Individual text files cannot be imported; copy the text into a new note in CryptCage instead.
+- You can import a whole CryptCage database file with the import button on the start screen.
+- Inside an open database, "Import file" adds a file to it. Any supported file type can be added. Text files are kept as files, not turned into notes; copy the text into a new note if you want it there.
 
 **Important note is a feature of CryptCage, how can I mark a note as important?**
 
@@ -69,7 +74,14 @@ To mark a note as important or favorite note,
 
 **Can I make a manual backup of my database?** 
 
-- Yes. Open the database, choose "Export encrypted copy" from the menu and pick where to save it. The copy is still encrypted with the same password, so it is safe to keep it in cloud storage.
+- Yes. Open the note list and choose "Back up database". It saves a copy of the database file, still encrypted with the same password, and checks the copy before it says the backup is saved. It is safe to keep in cloud storage.
+- You can also use "Export" and pick "Encrypted copy (CryptCage file)".
+
+**What are the export options?**
+
+- Plain ZIP and 7-Zip have no password. Anyone who gets the file can read it.
+- ZIP (encrypted) uses AES-256 and hides the file names. Open it with 7-Zip or another tool that supports AES ZIP files. Use a long password: this format is much easier to guess than the CryptCage file.
+- Encrypted copy (CryptCage file) is the safest choice. It only opens in CryptCage.
 
 **I'm changing my phone, can I transfer my notes?**
 
@@ -81,7 +93,7 @@ To mark a note as important or favorite note,
 
 **I used an older version of CryptCage. Will my databases still open?**
 
-- Yes, with the same password. The first time you open an older database, it is rewritten in the current format automatically. Older versions looked for databases in the shared "CryptCage" folder; that folder is no longer read, so use the import button to bring those files in.
+- Not always. This version cannot open databases from 1.x, or the older single-file format (NCP2). If you have one, keep the app version that can open it and ask through the issue tracker before you update. Databases in the current format open with the same password.
 
 **Can you or someone else read my notes?** 
 

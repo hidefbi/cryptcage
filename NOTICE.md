@@ -28,7 +28,7 @@ This list covers the changes made by hidefbi on 2026-10-31 and the earlier chang
 - The password dialog shows a strength meter while the password is typed. The accept or reject rule did not change.
 - A PIN of 4 to 8 digits can unlock a database in place of its master password, on Android 6.0 and later. Each database keeps its own copy of the master password, wrapped with a non-exportable Keystore key. Five wrong PINs remove the PIN and the copies, not the databases.
 - Biometric unlock can open a database with the fingerprint or face the device already has. Each database keeps its own copy of the master password, encrypted with a Keystore key that needs a biometric check for every use. Turning it off removes the copies and the key. A new fingerprint enrolment invalidates the key on Android 7 and later.
-- Export can write a plain ZIP, an encrypted ZIP, or a plain 7z archive. The 7z archive uses Apache Commons Compress and xz, and it is offered from Android 8.0. An encrypted 7z archive is not written yet.
+- Export can write a plain ZIP, an AES-256 encrypted ZIP, or a plain 7z archive. The encrypted ZIP uses zip4j. Its entries are named by number, and the real names are kept in an encrypted manifest. The 7z archive uses Apache Commons Compress and xz, and it is offered from Android 8.0. An encrypted 7z archive is not written yet.
 - The About page replaces the toast. It shows the version, a donation card with BTC, ETH and XMR addresses, and three links: a check for updates, the source repository and the issue tracker. The links open in the browser. The addresses are the same ones KeePassPN uses, and donations do not unlock anything.
 - The settings rows are grouped into cards under section titles. The cards are drawn by CardGroupDecoration.
 - The olive palette is the default. The unlocked screen has a dark header with the vault name and a search field, filter chips for all items, notes and files with their counts, note cards with an icon tile, and a rounded floating button.
@@ -39,6 +39,19 @@ This list covers the changes made by hidefbi on 2026-10-31 and the earlier chang
 - Test coverage was added for the storage format, compaction, password change and the vault session.
 - A whole-vault backup can be saved from the note list menu. It is a byte-for-byte copy of the vault file, encrypted with the same master password, so it is restored by importing it and opening it with that password. The copy is checked by its SHA-256 digest before the message says it is saved. The code is in VaultBackup.
 - The password rules were changed. Passwords are still at least 12 characters, but the mixed-kinds rule and the 16-character exemption are gone. A password is refused when it is a common word, or a common word with digits or symbols around it, or when it has a repeated character run, a counting run such as 1234 or abcd, a keyboard row such as qwer, or a block repeated over and over. The same rules apply to the export password. The word list is in PasswordPolicy.
+- When a vault closes, the decrypted index and the titles are dropped from memory, not only the keys.
+- A release build without the signing values builds an unsigned APK and warns about it. `-PrequireSigning=true` makes it fail instead.
+- The export labels for the unencrypted formats say "not encrypted" in every language that has them.
+
+## Third-party libraries
+
+These are the libraries the app is built with. Each one keeps its own license, and the notice files are in the source of each project.
+
+- AndroidX (AppCompat, Preference, RecyclerView, Biometric): Apache License 2.0.
+- Material Components for Android: Apache License 2.0.
+- zip4j 2.11.5: Apache License 2.0.
+- Apache Commons Compress 1.26.1: Apache License 2.0.
+- XZ for Java 1.10: public domain.
 
 ## Dates
 

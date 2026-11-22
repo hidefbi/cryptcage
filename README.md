@@ -19,6 +19,7 @@ The app has no network access and no account. Nothing leaves the device unless y
 - Clear copied text from the clipboard after a set time.
 - Block screenshots and recent-apps previews. You can allow them in the settings.
 - Export notes and files as a plain ZIP, an unencrypted 7z archive (Android 8.0 or later), an AES-encrypted ZIP, or an encrypted copy that opens in CryptCage. The encrypted copy is the one to use when you can.
+- Back up the whole database from the note list menu. The backup is encrypted with the same password and checked after it is written.
 - Choose a light, dark or system look, and a colour theme (blue, sand or olive).
 
 ## Security
@@ -32,7 +33,7 @@ If you forget the master password, the data cannot be recovered.
 ## Requirements
 
 - Android 5.0 (API 21) or later.
-- Vaults from version 1.x cannot be opened by this version. Open them with version 2.0 or 2.1 first, then update.
+- Databases from version 1.x, and the older single-file format (NCP2), cannot be opened by this version.
 
 ## Building
 
