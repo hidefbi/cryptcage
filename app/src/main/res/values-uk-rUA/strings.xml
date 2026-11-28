@@ -181,4 +181,5 @@
     <string name="backup_mismatch">Не вдалося перевірити резервну копію. Спробуйте ще раз.</string>
     <string name="pw_too_simple">Уникайте повторюваних символів, послідовностей на кшталт 1234 чи abcd та рядів клавіатури на кшталт qwer.</string>
     <string name="toast_draftFailed">Не вдалося зберегти чернетку. Останні зміни можуть загубитися.</string>
+    <string name="toast_pdfPageFailed">Не вдалося показати цю сторінку</string>
 </resources>

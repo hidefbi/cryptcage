@@ -82,6 +82,7 @@ A memory-hard function such as Argon2id is the next step. It needs a new field i
 - A plain ZIP or 7z export has no password. Anyone who gets that file can read it.
 - The encrypted ZIP uses AES-256, but its key comes from the password with a fixed 1000 rounds, which is far fewer than the database uses. A short password can be guessed from a copy of the file. Use a long one. The file names inside are hidden, but the number of entries and their sizes are not.
 - Exports read each file into memory, and a single file can be up to 100 MB. Exporting several large files can use a lot of memory.
+- Viewing a PDF writes a decrypted copy to the app cache for a moment. The copy is removed as soon as the file is open. Copies left behind by a crash are removed when the app starts.
 - Deleting a database removes the file, but the flash storage underneath may keep the old bytes for a while. The app does not promise a secure erase.
 - Accessibility services can read what is on the screen, including open notes.
 - The clipboard is cleared after the set time only if it still holds the copy CryptCage made.

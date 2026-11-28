@@ -181,4 +181,5 @@
     <string name="backup_mismatch">Không thể kiểm tra bản sao lưu. Vui lòng thử lại.</string>
     <string name="pw_too_simple">Tránh ký tự lặp lại, chuỗi như 1234 hoặc abcd, và hàng phím như qwer.</string>
     <string name="toast_draftFailed">Không thể lưu bản nháp. Các thay đổi gần nhất có thể bị mất.</string>
+    <string name="toast_pdfPageFailed">Không thể hiển thị trang này</string>
 </resources>

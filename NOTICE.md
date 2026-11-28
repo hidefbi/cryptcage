@@ -42,6 +42,7 @@ This list covers the changes made by hidefbi in 2026, from the first import in t
 - When a vault closes, the decrypted index and the titles are dropped from memory, not only the keys.
 - A release build without the signing values builds an unsigned APK and warns about it. `-PrequireSigning=true` makes it fail instead.
 - The export labels for the unencrypted formats say "not encrypted" in every language that has them.
+- PDF files are decrypted in pieces when they are viewed. Pages larger than about 8 million pixels are shown smaller.
 
 ## Third-party libraries
 

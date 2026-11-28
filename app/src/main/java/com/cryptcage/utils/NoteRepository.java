@@ -12,6 +12,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -238,6 +239,24 @@ final class NoteRepository implements AutoCloseable {
             throw new StoreException(StoreException.Reason.BAD_ARGUMENT, "entry " + id + " is a note");
         }
         return readBlocks(entry.blocks);
+    }
+
+    /**
+     * Writes a file entry to the stream one block at a time, so the whole file is not held in
+     * memory. The bytes are the same ones readFile returns.
+     */
+    void copyFile(final long id, final OutputStream out) throws StoreException, IOException {
+        final Entry entry = find(id);
+        if (!entry.isFile()) {
+            throw new StoreException(StoreException.Reason.BAD_ARGUMENT, "entry " + id + " is a note");
+        }
+        for (final long block : entry.blocks) {
+            final byte[] chunk = store.getBlock(block);
+            if (chunk == null) {
+                throw new StoreException(StoreException.Reason.CORRUPT, "missing block " + block);
+            }
+            out.write(chunk, 0, chunk.length);
+        }
     }
 
     /** Index data for one entry, or null if there is no such entry. Bodies are not loaded. */

@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -194,6 +195,16 @@ public final class VaultSession implements AutoCloseable {
     public synchronized byte[] fileData(final long id) throws VaultException {
         try {
             return live().readFile(id);
+        } catch (StoreException e) {
+            throw translate(e);
+        }
+    }
+
+    /** Writes a stored file to the stream, one block at a time. See NoteRepository.copyFile. */
+    public synchronized void copyFile(final long id, final OutputStream out)
+            throws VaultException, IOException {
+        try {
+            live().copyFile(id, out);
         } catch (StoreException e) {
             throw translate(e);
         }

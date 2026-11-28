@@ -224,4 +224,5 @@
     <string name="backup_done">备份已保存并校验</string>
     <string name="backup_mismatch">备份无法校验，请重试。</string>
     <string name="toast_draftFailed">无法保存草稿，最近的修改可能会丢失。</string>
+    <string name="toast_pdfPageFailed">无法显示此页</string>
 </resources>

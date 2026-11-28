@@ -181,4 +181,5 @@
     <string name="backup_mismatch">Die Sicherung konnte nicht geprüft werden. Bitte versuche es erneut.</string>
     <string name="pw_too_simple">Vermeide wiederholte Zeichen, Reihen wie 1234 oder abcd und Tastaturreihen wie qwer.</string>
     <string name="toast_draftFailed">Entwurf konnte nicht gespeichert werden. Die letzten Änderungen können verloren gehen.</string>
+    <string name="toast_pdfPageFailed">Diese Seite kann nicht angezeigt werden</string>
 </resources>

@@ -251,4 +251,5 @@
     <string name="backup_done">Backup saved and checked</string>
     <string name="backup_mismatch">The backup could not be verified. Please try again.</string>
     <string name="toast_draftFailed">Could not save a draft. Recent edits may be lost.</string>
+    <string name="toast_pdfPageFailed">This page cannot be shown</string>
 </resources>

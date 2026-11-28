@@ -181,4 +181,5 @@
     <string name="backup_mismatch">Cadangan tidak dapat diperiksa. Silakan coba lagi.</string>
     <string name="pw_too_simple">Hindari karakter berulang, urutan seperti 1234 atau abcd, dan baris keyboard seperti qwer.</string>
     <string name="toast_draftFailed">Draf tidak dapat disimpan. Perubahan terakhir mungkin hilang.</string>
+    <string name="toast_pdfPageFailed">Halaman ini tidak dapat ditampilkan</string>
 </resources>

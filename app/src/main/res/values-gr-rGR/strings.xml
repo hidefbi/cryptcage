@@ -181,4 +181,5 @@
     <string name="backup_mismatch">Το αντίγραφο δεν μπόρεσε να ελεγχθεί. Δοκίμασε ξανά.</string>
     <string name="pw_too_simple">Απόφυγε επαναλαμβανόμενους χαρακτήρες, σειρές όπως 1234 ή abcd και σειρές του πληκτρολογίου όπως qwer.</string>
     <string name="toast_draftFailed">Δεν ήταν δυνατή η αποθήκευση του προσχεδίου. Οι τελευταίες αλλαγές ενδέχεται να χαθούν.</string>
+    <string name="toast_pdfPageFailed">Η σελίδα αυτή δεν μπορεί να εμφανιστεί</string>
 </resources>

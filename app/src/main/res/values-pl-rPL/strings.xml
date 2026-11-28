@@ -181,4 +181,5 @@
     <string name="backup_mismatch">Nie udało się sprawdzić kopii zapasowej. Spróbuj ponownie.</string>
     <string name="pw_too_simple">Unikaj powtarzających się znaków, ciągów takich jak 1234 lub abcd oraz rzędów klawiatury jak qwer.</string>
     <string name="toast_draftFailed">Nie udało się zapisać szkicu. Ostatnie zmiany mogą zostać utracone.</string>
+    <string name="toast_pdfPageFailed">Nie można wyświetlić tej strony</string>
 </resources>

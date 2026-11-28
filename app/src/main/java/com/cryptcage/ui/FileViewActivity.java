@@ -9,7 +9,6 @@ package com.cryptcage.ui;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.Arrays;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -39,6 +38,8 @@ public class FileViewActivity extends SecureActivity {
     private Button nextButton;
     private Bitmap shown;
     private int pageIndex;
+    /** Largest page kept in memory, in pixels (about 32 MB in ARGB_8888). Bigger pages are drawn smaller. */
+    private static final long MAX_PAGE_PIXELS = 8_000_000L;
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
@@ -58,8 +59,8 @@ public class FileViewActivity extends SecureActivity {
         prevButton.setOnClickListener(v -> showPage(pageIndex - 1));
         nextButton.setOnClickListener(v -> showPage(pageIndex + 1));
 
-        final byte[] pdf = loadPdf(getIntent().getLongExtra(EXTRA_NOTE_ID, -1L));
-        if (pdf == null || !openRenderer(pdf)) {
+        final File copy = copyPdf(getIntent().getLongExtra(EXTRA_NOTE_ID, -1L));
+        if (copy == null || !openRenderer(copy)) {
             Toast.makeText(this, R.string.toast_pdfFailed, Toast.LENGTH_LONG).show();
             finish();
             return;
@@ -102,36 +103,37 @@ public class FileViewActivity extends SecureActivity {
         }
     }
 
-    private static byte[] loadPdf(final long id) {
+    /**
+     * Writes the PDF to a file in the app cache, one block at a time, so the whole file is never
+     * held in memory. Null when the note is missing or the copy fails.
+     */
+    private File copyPdf(final long id) {
         final App.Session session = App.session();
         if (session == null) {
             return null;
         }
+        final File file = new File(getCacheDir(), "view-" + System.nanoTime() + ".pdf");
         try {
             if (!session.vault.summary(id).file) {
                 return null;
             }
-            return session.vault.fileData(id);
-        } catch (VaultException e) {
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                session.vault.copyFile(id, out);
+                out.getFD().sync();
+            }
+            return file;
+        } catch (VaultException | IOException | RuntimeException e) {
+            file.delete();
             return null;
         }
     }
 
     /**
-     * PdfRenderer needs a seekable file. The bytes are written to the app cache,
-     * the file is removed right after it is opened, and the copy is wiped from memory.
+     * PdfRenderer needs a seekable file. The file is removed as soon as it is open: the open
+     * descriptor keeps the data, so nothing is left in the cache.
      */
-    private boolean openRenderer(final byte[] pdf) {
-        final File file = new File(getCacheDir(), "view-" + System.nanoTime() + ".pdf");
+    private boolean openRenderer(final File file) {
         try {
-            final FileOutputStream out = new FileOutputStream(file);
-            try {
-                out.write(pdf);
-                out.flush();
-                out.getFD().sync();
-            } finally {
-                out.close();
-            }
             descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
             file.delete();
             renderer = new PdfRenderer(descriptor);
@@ -139,8 +141,6 @@ public class FileViewActivity extends SecureActivity {
         } catch (IOException | RuntimeException e) {
             file.delete();
             return false;
-        } finally {
-            Arrays.fill(pdf, (byte) 0);
         }
     }
 
@@ -149,25 +149,52 @@ public class FileViewActivity extends SecureActivity {
             return;
         }
         pageIndex = index;
-        final Bitmap bitmap;
-        final PdfRenderer.Page page = renderer.openPage(index);
-        try {
-            final int width = getResources().getDisplayMetrics().widthPixels;
-            final int height = Math.max(1, Math.round(width * page.getHeight() / (float) page.getWidth()));
-            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-            bitmap.eraseColor(Color.WHITE);
-            page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-        } finally {
-            page.close();
-        }
-        pageView.setImageBitmap(bitmap);
+        // The old page goes first, so two full pages are never in memory at the same time.
         if (shown != null) {
             shown.recycle();
+            shown = null;
         }
-        shown = bitmap;
+        pageView.setImageDrawable(null);
+        try {
+            shown = renderPage(index);
+            pageView.setImageBitmap(shown);
+        } catch (RuntimeException | OutOfMemoryError e) {
+            Toast.makeText(this, R.string.toast_pdfPageFailed, Toast.LENGTH_LONG).show();
+        }
         final int count = renderer.getPageCount();
         pageLabel.setText(getString(R.string.pdf_page, index + 1, count));
         prevButton.setEnabled(index > 0);
         nextButton.setEnabled(index < count - 1);
+    }
+
+    /**
+     * Renders a page at screen width, scaled down when it is very tall or wide. The caller owns
+     * the bitmap and recycles it.
+     */
+    private Bitmap renderPage(final int index) {
+        final PdfRenderer.Page page = renderer.openPage(index);
+        try {
+            if (page.getWidth() <= 0 || page.getHeight() <= 0) {
+                throw new IllegalStateException("empty page");
+            }
+            int width = getResources().getDisplayMetrics().widthPixels;
+            int height = Math.max(1, Math.round(width * page.getHeight() / (float) page.getWidth()));
+            if ((long) width * height > MAX_PAGE_PIXELS) {
+                final double scale = Math.sqrt(MAX_PAGE_PIXELS / ((double) width * height));
+                width = Math.max(1, (int) (width * scale));
+                height = Math.max(1, (int) (height * scale));
+            }
+            final Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            try {
+                bitmap.eraseColor(Color.WHITE);
+                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+            } catch (RuntimeException | OutOfMemoryError e) {
+                bitmap.recycle();
+                throw e;
+            }
+            return bitmap;
+        } finally {
+            page.close();
+        }
     }
 }

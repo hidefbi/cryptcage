@@ -181,4 +181,5 @@
     <string name="backup_mismatch">Varmuuskopiota ei voitu tarkistaa. Yritä uudelleen.</string>
     <string name="pw_too_simple">Vältä toistuvia merkkejä, sarjoja kuten 1234 tai abcd ja näppäimistön rivejä kuten qwer.</string>
     <string name="toast_draftFailed">Luonnosta ei voitu tallentaa. Viimeisimmät muutokset voivat kadota.</string>
+    <string name="toast_pdfPageFailed">Tätä sivua ei voi näyttää</string>
 </resources>

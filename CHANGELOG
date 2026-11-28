@@ -2,6 +2,8 @@ Unreleased
 * Drafts are saved half a second after each change instead of two seconds.
 * Locking saves the note being edited as a draft before the vault closes, so the last edit is not lost.
 * If a draft cannot be saved, a message says so once, until a save works again.
+* PDF files are decrypted in pieces when they are opened, so a large file needs less memory.
+* A very large page is shown smaller. A page that cannot be drawn shows a message instead of stopping the viewer.
 
 2.4.1 (versionCode 27)
 * Export has four options again: plain ZIP, 7-Zip, an AES-encrypted ZIP, and the encrypted CryptCage file. The two unencrypted ones say so in their labels.

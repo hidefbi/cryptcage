@@ -12,6 +12,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.util.List;
 import java.util.Random;
@@ -267,6 +268,27 @@ public class NoteRepositoryTest {
             fail("expected BAD_ARGUMENT");
         } catch (StoreException e) {
             assertEquals(Reason.BAD_ARGUMENT, e.reason());
+        }
+    }
+
+    @Test
+    public void copyFileWritesTheSameBytesAsReadFile() throws Exception {
+        final byte[] data = randomBytes(9 * 1024 * 1024, 7);
+        try (NoteRepository repo = NoteRepository.create(newFile(), password(), ITERATIONS)) {
+            final long id = repo.addFile("big.bin", data);
+            assertTrue(repo.blockCount() > 1);
+            final ByteArrayOutputStream out = new ByteArrayOutputStream();
+            repo.copyFile(id, out);
+            assertArrayEquals(data, out.toByteArray());
+            assertArrayEquals(repo.readFile(id), out.toByteArray());
+        }
+    }
+
+    @Test
+    public void copyFileRejectsNotes() throws Exception {
+        try (NoteRepository repo = NoteRepository.create(newFile(), password(), ITERATIONS)) {
+            final long note = repo.addNote("t", "body", "");
+            assertBadArgument(() -> repo.copyFile(note, new ByteArrayOutputStream()));
         }
     }
 }

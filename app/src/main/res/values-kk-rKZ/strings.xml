@@ -181,4 +181,5 @@
     <string name="backup_mismatch">Сақтық көшірмені тексеру мүмкін болмады. Қайта көріңіз.</string>
     <string name="pw_too_simple">Қайталанатын таңбаларды, 1234 немесе abcd сияқты реттік қатарларды және qwer сияқты пернетақта жолдарын қолданбаңыз.</string>
     <string name="toast_draftFailed">Жобаны сақтау мүмкін болмады. Соңғы өзгерістер жоғалуы мүмкін.</string>
+    <string name="toast_pdfPageFailed">Бұл бетті көрсету мүмкін емес</string>
 </resources>
