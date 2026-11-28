@@ -42,7 +42,7 @@ Saves are described above. Compaction and a password change write a new file and
 
 Each database has a generation number that goes up on every save. The newest number this device has seen for a database is kept in the app's own preferences, outside the database file. If a file comes back with an older number, the app refuses to open it. This stops someone from quietly putting an old copy back in place. Clearing the app's data, or moving the database to another device, starts that record again.
 
-The database locks when no screen has been touched for the idle time set in the settings (5 minutes by default, or never). It also locks when the screen turns off, and when the last screen closes. Locking saves any pending change first and then wipes the key.
+The database locks when no screen has been touched for the idle time set in the settings (5 minutes by default, or never). It also locks when the screen turns off, and when the last screen closes. Locking saves any pending change first, including the draft of a note that is being edited, and then wipes the key.
 
 The app blocks screenshots and recent-apps previews on every screen unless Screenshot mode is turned on in the settings. Application data is excluded from system backups.
 

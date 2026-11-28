@@ -23,6 +23,8 @@ import com.cryptcage.utils.VaultSession;
 import com.cryptcage.R;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Holds the unlocked vault for the whole process. Nothing is kept in Intents;
@@ -36,6 +38,8 @@ public class App extends Application {
 
     private static Session session;
     private static int aliveActivities;
+    /** Steps that run on the main thread just before a lock closes the vault. */
+    private static final List<Runnable> beforeLock = new ArrayList<>();
 
     /** An unlocked vault: where it lives on disk and the open session on it. */
     public static final class Session {
@@ -134,18 +138,46 @@ public class App extends Application {
         }
     }
 
+    /** Adds a step that a lock runs first, on the main thread. Editing screens queue their drafts this way. */
+    public static void addBeforeLock(final Runnable step) {
+        synchronized (App.class) {
+            if (!beforeLock.contains(step)) {
+                beforeLock.add(step);
+            }
+        }
+    }
+
+    public static void removeBeforeLock(final Runnable step) {
+        synchronized (App.class) {
+            beforeLock.remove(step);
+        }
+    }
+
     /**
-     * Closes the open vault. A final save is queued first, so the last edit is never lost,
-     * and the vault is closed once the worker thread has finished with it.
+     * Closes the open vault. The steps added with addBeforeLock run first, so drafts are queued
+     * before the vault closes. Then a final save is queued, and the vault is closed once the worker
+     * thread has finished with it. Everything goes through the one worker queue, in that order.
+     * Call this on the main thread.
      */
     public static void lock() {
         final Session closing;
+        final List<Runnable> steps;
         synchronized (App.class) {
             closing = session;
-            session = null;
+            steps = new ArrayList<>(beforeLock);
         }
         if (closing == null) {
             return;
+        }
+        for (final Runnable step : steps) {
+            try {
+                step.run();
+            } catch (RuntimeException ignored) {
+                // a step that fails must not stop the lock
+            }
+        }
+        synchronized (App.class) {
+            session = null;
         }
         Tasks.io(() -> {
             try {

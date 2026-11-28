@@ -180,4 +180,5 @@
     <string name="backup_done">บันทึกไฟล์สำรองและตรวจสอบแล้ว</string>
     <string name="backup_mismatch">ไม่สามารถตรวจสอบไฟล์สำรองได้ กรุณาลองอีกครั้ง</string>
     <string name="pw_too_simple">หลีกเลี่ยงอักขระที่ซ้ำกัน ลำดับอย่าง 1234 หรือ abcd และแถวปุ่มบนคีย์บอร์ดอย่าง qwer</string>
+    <string name="toast_draftFailed">ไม่สามารถบันทึกฉบับร่างได้ การแก้ไขล่าสุดอาจหายไป</string>
 </resources>

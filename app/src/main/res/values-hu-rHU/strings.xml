@@ -180,4 +180,5 @@
     <string name="backup_done">Mentés elkészült és ellenőrizve</string>
     <string name="backup_mismatch">A mentést nem sikerült ellenőrizni. Próbáld újra.</string>
     <string name="pw_too_simple">Kerüld az ismétlődő karaktereket, a 1234 vagy abcd típusú sorozatokat és a qwer típusú billentyűsorokat.</string>
+    <string name="toast_draftFailed">A piszkozatot nem sikerült menteni. A legutóbbi módosítások elveszhetnek.</string>
 </resources>

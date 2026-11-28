@@ -10,8 +10,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -100,13 +98,15 @@ public class NoteFragment extends Fragment {
     private static final int FIELD_TITLE = 0;
     private static final int FIELD_TAGS = 1;
     private static final int FIELD_BODY = 2;
-    /** Typing stops for this long before the draft is written. */
-    private static final long DRAFT_DELAY_MS = 2000;
-    /** Draft files are written one at a time, in the order they were asked for. */
-    private static final ExecutorService DRAFTS = Executors.newSingleThreadExecutor();
+    /** Typing stops for this long before the draft is written. Locking writes it at once. */
+    private static final long DRAFT_DELAY_MS = 500;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable autosave = this::saveDraftNow;
+    /** Run by App.lock before the vault closes, so the latest text is kept as a draft. */
+    private final Runnable flushDraft = this::saveDraftNow;
+    /** Set after a draft could not be written, until one can. Keeps the warning to once. */
+    private boolean draftWarned;
     /** Undo history of each field. Undo works on the field that was changed last. */
     private TextHistory[] histories;
     private int lastField = FIELD_BODY;
@@ -376,6 +376,7 @@ public class NoteFragment extends Fragment {
 
     private void showRead() {
         editing = false;
+        App.removeBeforeLock(flushDraft);
         readGroup.setVisibility(View.VISIBLE);
         editGroup.setVisibility(View.GONE);
 
@@ -414,6 +415,7 @@ public class NoteFragment extends Fragment {
         readGroup.setVisibility(View.GONE);
         editGroup.setVisibility(View.VISIBLE);
         updateToolbar();
+        App.addBeforeLock(flushDraft);
         offerDraft();
     }
 
@@ -663,6 +665,7 @@ public class NoteFragment extends Fragment {
     @Override
     public void onDestroyView() {
         handler.removeCallbacks(autosave);
+        App.removeBeforeLock(flushDraft);
         super.onDestroyView();
     }
 
@@ -786,7 +789,7 @@ public class NoteFragment extends Fragment {
         final long id = noteId;
         final String name = DraftStore.nameFor(session.file.getPath(), id);
         final File dir = draftDir();
-        DRAFTS.execute(() -> {
+        Tasks.io(() -> {
             final DraftStore store = new DraftStore(dir);
             try {
                 if (changed) {
@@ -794,8 +797,10 @@ public class NoteFragment extends Fragment {
                 } else {
                     store.delete(name);
                 }
+                Tasks.ui(() -> draftWarned = false);
             } catch (IOException | VaultException e) {
                 // A draft is only a copy. The text stays on screen, and the next change tries again.
+                Tasks.ui(this::draftFailed);
             }
         });
     }
@@ -809,7 +814,7 @@ public class NoteFragment extends Fragment {
         final long id = noteId;
         final String name = DraftStore.nameFor(session.file.getPath(), id);
         final File dir = draftDir();
-        DRAFTS.execute(() -> {
+        Tasks.io(() -> {
             final DraftStore store = new DraftStore(dir);
             Draft found = null;
             try {
@@ -865,12 +870,21 @@ public class NoteFragment extends Fragment {
             names[i] = DraftStore.nameFor(session.file.getPath(), ids[i]);
         }
         final File dir = draftDir();
-        DRAFTS.execute(() -> {
+        Tasks.io(() -> {
             final DraftStore store = new DraftStore(dir);
             for (String name : names) {
                 store.delete(name);
             }
         });
+    }
+
+    /** Shows the warning once. The next draft that is written clears it. */
+    private void draftFailed() {
+        if (draftWarned || !isAdded()) {
+            return;
+        }
+        draftWarned = true;
+        toast(R.string.toast_draftFailed);
     }
 
     /** Drafts are kept in the no-backup folder, so they are not copied to a cloud backup. */

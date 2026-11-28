@@ -180,4 +180,5 @@
     <string name="backup_done">बैकअप सहेजा गया और जाँचा गया</string>
     <string name="backup_mismatch">बैकअप की जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।</string>
     <string name="pw_too_simple">दोहराए गए अक्षरों, 1234 या abcd जैसे क्रमों और qwer जैसी कीबोर्ड पंक्तियों से बचें।</string>
+    <string name="toast_draftFailed">ड्राफ़्ट सेव नहीं हो सका। हाल के बदलाव खो सकते हैं।</string>
 </resources>

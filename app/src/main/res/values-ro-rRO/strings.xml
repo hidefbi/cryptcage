@@ -180,4 +180,5 @@
     <string name="backup_done">Copie salvată și verificată</string>
     <string name="backup_mismatch">Copia nu a putut fi verificată. Încearcă din nou.</string>
     <string name="pw_too_simple">Evită caracterele repetate, șirurile precum 1234 sau abcd și rândurile de tastatură precum qwer.</string>
+    <string name="toast_draftFailed">Ciorna nu a putut fi salvată. Ultimele modificări pot fi pierdute.</string>
 </resources>

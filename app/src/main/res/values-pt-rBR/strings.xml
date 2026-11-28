@@ -180,4 +180,5 @@
     <string name="backup_done">Cópia salva e verificada</string>
     <string name="backup_mismatch">Não foi possível verificar a cópia. Tente novamente.</string>
     <string name="pw_too_simple">Evite caracteres repetidos, sequências como 1234 ou abcd e linhas do teclado como qwer.</string>
+    <string name="toast_draftFailed">Não foi possível salvar o rascunho. As últimas alterações podem ser perdidas.</string>
 </resources>

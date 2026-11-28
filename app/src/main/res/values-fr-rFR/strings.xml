@@ -180,4 +180,5 @@
     <string name="backup_done">Sauvegarde enregistrée et vérifiée</string>
     <string name="backup_mismatch">La sauvegarde n’a pas pu être vérifiée. Réessayez.</string>
     <string name="pw_too_simple">Évitez les caractères répétés, les suites comme 1234 ou abcd et les rangées du clavier comme qwer.</string>
+    <string name="toast_draftFailed">Impossible d’enregistrer le brouillon. Les dernières modifications risquent d’être perdues.</string>
 </resources>

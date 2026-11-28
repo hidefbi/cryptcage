@@ -1,3 +1,8 @@
+Unreleased
+* Drafts are saved half a second after each change instead of two seconds.
+* Locking saves the note being edited as a draft before the vault closes, so the last edit is not lost.
+* If a draft cannot be saved, a message says so once, until a save works again.
+
 2.4.1 (versionCode 27)
 * Export has four options again: plain ZIP, 7-Zip, an AES-encrypted ZIP, and the encrypted CryptCage file. The two unencrypted ones say so in their labels.
 * The encrypted ZIP does not show the names of the files inside. They are listed in an encrypted manifest, and the entries are named item-0001 and so on.

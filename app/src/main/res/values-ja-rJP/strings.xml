@@ -180,4 +180,5 @@
     <string name="backup_done">バックアップを保存し、確認しました</string>
     <string name="backup_mismatch">バックアップを確認できませんでした。もう一度お試しください。</string>
     <string name="pw_too_simple">同じ文字の繰り返し、1234 や abcd のような連続した並び、qwer のようなキーボードの並びは避けてください。</string>
+    <string name="toast_draftFailed">下書きを保存できませんでした。直前の変更が失われるかもしれません。</string>
 </resources>

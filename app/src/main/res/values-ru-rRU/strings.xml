@@ -180,4 +180,5 @@
     <string name="backup_done">Копия сохранена и проверена</string>
     <string name="backup_mismatch">Не удалось проверить резервную копию. Попробуйте ещё раз.</string>
     <string name="pw_too_simple">Избегайте повторяющихся символов, последовательностей вроде 1234 или abcd и рядов клавиатуры вроде qwer.</string>
+    <string name="toast_draftFailed">Не удалось сохранить черновик. Последние изменения могут пропасть.</string>
 </resources>

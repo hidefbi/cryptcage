@@ -180,4 +180,5 @@
     <string name="backup_done">Back-up opgeslagen en gecontroleerd</string>
     <string name="backup_mismatch">De back-up kon niet worden gecontroleerd. Probeer het opnieuw.</string>
     <string name="pw_too_simple">Vermijd herhaalde tekens, reeksen zoals 1234 of abcd en toetsenbordrijen zoals qwer.</string>
+    <string name="toast_draftFailed">Concept kon niet worden opgeslagen. Recente wijzigingen kunnen verloren gaan.</string>
 </resources>
