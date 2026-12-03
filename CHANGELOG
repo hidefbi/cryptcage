@@ -4,6 +4,7 @@ Unreleased
 * If a draft cannot be saved, a message says so once, until a save works again.
 * PDF files are decrypted in pieces when they are opened, so a large file needs less memory.
 * A very large page is shown smaller. A page that cannot be drawn shows a message instead of stopping the viewer.
+* Store listing for F-Droid is in fastlane/, with an icon and screenshots. README has a screenshot.
 
 2.4.1 (versionCode 27)
 * Export has four options again: plain ZIP, 7-Zip, an AES-encrypted ZIP, and the encrypted CryptCage file. The two unencrypted ones say so in their labels.

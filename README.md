@@ -4,6 +4,10 @@ CryptCage keeps your notes and files in one encrypted vault file on your Android
 
 The app has no network access and no account. Nothing leaves the device unless you export it yourself.
 
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" alt="The unlocked note list" width="280">
+</p>
+
 ## What it does
 
 - Keep notes with a title, tags and a body. Star the important ones.

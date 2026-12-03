@@ -1,0 +1,14 @@
+<p>CryptCage keeps your notes and files in one encrypted vault file on your Android device. You open it with a master password, and optionally with a PIN or your fingerprint.</p>
+<p>The app has no network access, no account and no ads. Nothing leaves the device unless you export it yourself.</p>
+<ul>
+<li>Notes with a title, tags and a body. Star the important ones.</li>
+<li>Files next to your notes, such as text, PDF, .ovpn and .conf files.</li>
+<li>Filter by tag, and search titles and bodies.</li>
+<li>Read-only entries that can be viewed but not changed.</li>
+<li>Undo and redo in the editor. Unsaved text is kept as a draft.</li>
+<li>Several vaults, each with its own password.</li>
+<li>Lock after a set time, or when the screen turns off.</li>
+<li>Export as a plain or encrypted ZIP, a 7-Zip archive (Android 8.0 and later), or an encrypted CryptCage file.</li>
+<li>Back up the whole vault from the note list menu.</li>
+</ul>
+<p>Encryption is AES-256-GCM. The key comes from your password with PBKDF2-HMAC-SHA256 at 600,000 rounds. The security notes in the source list what this does not protect against.</p>

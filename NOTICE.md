@@ -16,7 +16,7 @@ This list covers the changes made by hidefbi in 2026, from the first import in t
 - Screens were redesigned with Material 3 and layouts that adapt to the screen width.
 - The start screen was rebuilt as cards: the most recent database, an expandable list of the saved databases, the field for a new database, and file import.
 - A second colour palette, Sand, was added next to the blue one. It works with the light, dark and system modes.
-- A new launcher icon was made: a shield with a padlock. It has adaptive, monochrome and legacy versions.
+- New launcher icon: a blue CC mark. It is a set of PNG files, with no adaptive or monochrome version.
 - The bottom bar of the note list was removed. A menu above the round button holds adding a note, importing a file and exporting all notes. Settings is in the top right.
 - A screenshot mode was added to the settings. It is off by default, and when it is on, notes can be captured.
 - Any supported file type can be imported, and files can be added from the start screen.
@@ -43,6 +43,7 @@ This list covers the changes made by hidefbi in 2026, from the first import in t
 - A release build without the signing values builds an unsigned APK and warns about it. `-PrequireSigning=true` makes it fail instead.
 - The export labels for the unencrypted formats say "not encrypted" in every language that has them.
 - PDF files are decrypted in pieces when they are viewed. Pages larger than about 8 million pixels are shown smaller.
+- The store listing in fastlane/ (text, icon and screenshots) was written for CryptCage. The screenshots use made-up test data.
 
 ## Third-party libraries
 
