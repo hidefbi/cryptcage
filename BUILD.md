@@ -1,24 +1,67 @@
-# Building CryptCage from the terminal
+# Building CryptCage from the source
 
-These steps use the Android command-line tools, Gradle and adb. Android Studio is not needed.
+These steps use the command line only: Git, the Android SDK tools, Gradle and adb. Android Studio is optional.
 
-## Requirements
+## What you need
 
-- JDK 17
-- Android SDK command-line tools, with platform 36 (compileSdk is 36) and a recent build-tools. The release steps use its `apksigner` and `aapt2`.
-- Gradle is not installed separately. The wrapper in the repo runs Gradle 8.13, and the Android Gradle Plugin is 8.13.2.
-- A phone with USB debugging enabled, or an emulator, for installing
+- Git
+- JDK 17. Other versions may fail with a "class file" or "source release" error.
+- The Android SDK command-line tools.
+- Internet access for the first build. Gradle 8.13 and the libraries are downloaded then.
+- A phone with USB debugging on, or an emulator, if you want to install the app.
+
+## Install the SDK parts (once)
+
+Put the command-line tools in `$ANDROID_HOME/cmdline-tools/latest`. Then install what the project needs:
+
+    sdkmanager --licenses
+    sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+Where `ANDROID_HOME` is:
+
+- macOS: `$HOME/Library/Android/sdk` (this is where Android Studio puts it too)
+- Linux: `$HOME/Android/Sdk`
+
+Add the variables to your shell profile, for example `~/.zshrc` on macOS:
+
+    export ANDROID_HOME=$HOME/Library/Android/sdk
+    export PATH=$PATH:$ANDROID_HOME/platform-tools
+
+Open a new terminal after you change it.
+
+## Get the source
+
+    git clone https://github.com/hidefbi/cryptcage.git
+    cd cryptcage
+
+Gradle finds the SDK from `ANDROID_HOME`. If you prefer, you can write the path to `local.properties` instead. That file is ignored by git.
+
+    echo "sdk.dir=$ANDROID_HOME" > local.properties
 
 ## Build and test
 
-    export ANDROID_HOME=$HOME/Android/Sdk
-    export PATH=$PATH:$ANDROID_HOME/platform-tools
-    cd CryptCage
-    echo "sdk.dir=$ANDROID_HOME" > local.properties
     ./gradlew testDebugUnitTest
     ./gradlew assembleDebug
 
-The debug APK is written to app/build/outputs/apk/debug/app-debug.apk.
+The first run takes a while because Gradle downloads itself and the libraries. Later runs are much faster.
+
+The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Install on a phone
+
+Connect the phone, allow USB debugging, and check that it shows up:
+
+    adb devices
+
+Then install the debug APK:
+
+    adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+Or let Gradle do both steps:
+
+    ./gradlew installDebug
+
+Use `-r` to keep the data of an existing install. This only works when the signature matches the installed app.
 
 ## Signed release build
 
@@ -29,7 +72,7 @@ Create a keystore once and keep it safe. Losing it means existing installs can n
 
 Add these lines to ~/.gradle/gradle.properties (not to the project):
 
-    CC_KEYSTORE=/home/you/cryptcage-release.jks
+    CC_KEYSTORE=/full/path/to/cryptcage-release.jks
     CC_KEY_ALIAS=cryptcage
     CC_STORE_PASS=...
     CC_KEY_PASS=...
@@ -46,18 +89,20 @@ If the signing values are missing, the build still runs. The APK comes out unsig
 
 The file is then app/build/outputs/apk/release/app-release-unsigned.apk. Sign it with `apksigner sign`, and check it with `apksigner verify --print-certs`. To make a release build without the signing values fail instead of warning, add `-PrequireSigning=true`.
 
-## Install
-
-    adb devices
-    adb install -r app/build/outputs/apk/release/app-release.apk
-
-Use -r to keep the data of an existing install. This only works when the signature matches the installed app.
-
 ## Warnings
 
 - Databases are stored in the app's private storage. Uninstalling the app deletes them. Export every database first.
 - The debug and release builds have different signatures. Installing one over the other fails until the app is uninstalled, which deletes the data.
 - Databases from version 1.x, and the older NCP2 single-file format, are not read by this version. Keep a build that can read them if you still need them.
+
+## Troubleshooting
+
+- `Permission denied` when running `./gradlew`: run `chmod +x gradlew` once.
+- `SDK location not found`: set `ANDROID_HOME`, or write `sdk.dir=...` to `local.properties`.
+- `Failed to find target with hash string 'android-36'`: install the platform with `sdkmanager "platforms;android-36"`.
+- `Unsupported class file major version` or `invalid source release: 17`: your `java -version` is not JDK 17.
+- `Could not resolve` or `Could not GET`: the build cannot reach the internet. Check the network or your proxy and try again.
+- `No connected devices` from `installDebug`: run `adb devices` and check the phone.
 
 ## Checks before a release
 

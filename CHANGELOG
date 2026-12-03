@@ -5,6 +5,7 @@ Unreleased
 * PDF files are decrypted in pieces when they are opened, so a large file needs less memory.
 * A very large page is shown smaller. A page that cannot be drawn shows a message instead of stopping the viewer.
 * Store listing for F-Droid is in fastlane/, with an icon and screenshots. README has a screenshot.
+* BUILD.md has the full command-line steps for macOS and Linux, with common errors.
 
 2.4.1 (versionCode 27)
 * Export has four options again: plain ZIP, 7-Zip, an AES-encrypted ZIP, and the encrypted CryptCage file. The two unencrypted ones say so in their labels.

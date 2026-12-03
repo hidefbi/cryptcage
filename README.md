@@ -41,13 +41,13 @@ If you forget the master password, the data cannot be recovered.
 
 ## Building
 
-You need JDK 17 and the Android SDK. Then run:
+You need JDK 17 and the Android SDK command-line tools. Then run:
 
 ```
-./gradlew installDebug
+./gradlew assembleDebug
 ```
 
-[BUILD.md](BUILD.md) has the details.
+The APK is in `app/build/outputs/apk/debug/`. [BUILD.md](BUILD.md) has the full steps, including macOS paths, installing on a phone and common errors.
 
 ## License
 
