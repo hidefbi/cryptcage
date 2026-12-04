@@ -19,7 +19,7 @@ gradle.taskGraph.whenReady { graph ->
 }
 
 android {
-    namespace 'com.cryptcage'
+    namespace = 'com.cryptcage'
     compileSdk 36
 
     defaultConfig {
@@ -44,7 +44,7 @@ android {
     buildTypes {
         release {
             minifyEnabled true
-            shrinkResources true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-project.txt'
             if (releaseKeystore) {
                 signingConfig signingConfigs.release
@@ -58,7 +58,7 @@ android {
     }
 
     lint {
-        abortOnError false
+        abortOnError = false
     }
 }
 
