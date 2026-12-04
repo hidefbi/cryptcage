@@ -10,6 +10,7 @@ import java.util.Collections;
 
 import android.os.Bundle;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.Fragment;
 
 import com.cryptcage.R;
@@ -23,6 +24,17 @@ public class NoteActivity extends SecureActivity implements NoteFragment.Listene
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         exportFlow = new ExportFlow(this);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                final Fragment content = getSupportFragmentManager().findFragmentById(R.id.note_container);
+                if (content instanceof NoteFragment && ((NoteFragment) content).handleBack()) {
+                    return;
+                }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
         if (redirectIfLocked()) {
             return;
         }
@@ -39,15 +51,6 @@ public class NoteActivity extends SecureActivity implements NoteFragment.Listene
     protected void onResume() {
         super.onResume();
         redirectIfLocked();
-    }
-
-    @Override
-    public void onBackPressed() {
-        final Fragment content = getSupportFragmentManager().findFragmentById(R.id.note_container);
-        if (content instanceof NoteFragment && ((NoteFragment) content).handleBack()) {
-            return;
-        }
-        super.onBackPressed();
     }
 
     @Override

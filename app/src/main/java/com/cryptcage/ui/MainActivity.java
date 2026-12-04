@@ -37,6 +37,7 @@ import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
@@ -123,6 +124,12 @@ public class MainActivity extends SecureActivity
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                handleBack();
+            }
+        });
         if (redirectIfLocked()) {
             return;
         }
@@ -275,8 +282,8 @@ public class MainActivity extends SecureActivity
         refresh();
     }
 
-    @Override
-    public void onBackPressed() {
+    /** Closes the open menu, leaves the detail or the selection, or asks before the vault closes. */
+    private void handleBack() {
         if (fabMenuOpen) {
             closeFabMenu();
             return;
@@ -295,8 +302,8 @@ public class MainActivity extends SecureActivity
             new AlertDialog.Builder(this)
                     .setMessage(R.string.dialog_backClose)
                     .setTitle(R.string.title_backClose)
-                    .setPositiveButton(android.R.string.yes, (dialog, which) -> closeVault())
-                    .setNegativeButton(android.R.string.no, null)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> closeVault())
+                    .setNegativeButton(android.R.string.cancel, null)
                     .show();
         }
     }

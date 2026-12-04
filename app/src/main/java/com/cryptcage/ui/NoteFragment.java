@@ -482,7 +482,7 @@ public class NoteFragment extends Fragment {
         if (editing) {
             cancelEdit();
         } else {
-            requireActivity().onBackPressed();
+            requireActivity().getOnBackPressedDispatcher().onBackPressed();
         }
     }
 
@@ -527,7 +527,7 @@ public class NoteFragment extends Fragment {
         new AlertDialog.Builder(requireContext())
                 .setMessage(R.string.dialog_backNoSave)
                 .setCancelable(false)
-                .setPositiveButton(android.R.string.yes, (dialog, which) -> discardEdit())
+                .setPositiveButton(R.string.action_discardDraft, (dialog, which) -> discardEdit())
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
