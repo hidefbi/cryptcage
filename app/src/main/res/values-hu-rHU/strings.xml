@@ -186,4 +186,5 @@
     <string name="action_redoAll">Mindent újra</string>
     <string name="undoAll_title">Minden módosítás visszavonása?</string>
     <string name="undoAll_message">A cím, a címkék és a szöveg visszaáll arra, ahogy a szerkesztés elején voltak. Újra írásig mindent vissza lehet állítani.</string>
+    <string name="stats_format">Karakter: %1$d · Sor: %2$d</string>
 </resources>

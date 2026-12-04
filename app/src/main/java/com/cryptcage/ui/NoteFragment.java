@@ -42,6 +42,7 @@ import com.cryptcage.utils.Draft;
 import com.cryptcage.utils.DraftStore;
 import com.cryptcage.utils.FileTypes;
 import com.cryptcage.utils.TextHistory;
+import com.cryptcage.utils.TextStats;
 import com.cryptcage.utils.VaultException;
 import com.cryptcage.utils.VaultSession;
 import com.cryptcage.R;
@@ -101,6 +102,8 @@ public class NoteFragment extends Fragment {
     private static final int FIELD_BODY = 2;
     /** Typing stops for this long before the draft is written. Locking writes it at once. */
     private static final long DRAFT_DELAY_MS = 500;
+    /** Typing pauses this long before the counts and line numbers are updated. */
+    private static final long STATS_DELAY_MS = 150;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable autosave = this::saveDraftNow;
@@ -117,6 +120,9 @@ public class NoteFragment extends Fragment {
     private String[] editStart;
     /** The text from before the last undo all. Redo all uses it. Cleared when the user types. */
     private String[] beforeUndoAll;
+    private LineNumberGutter bodyGutter;
+    private TextView statsView;
+    private final Runnable refreshStats = this::updateStats;
 
     /** What is read from the vault for one note. It is built on the worker thread. */
     private static final class Loaded {
@@ -177,6 +183,9 @@ public class NoteFragment extends Fragment {
         titleField = view.findViewById(R.id.field_title);
         tagsField = view.findViewById(R.id.field_tags);
         bodyField = view.findViewById(R.id.field_body);
+        bodyGutter = view.findViewById(R.id.body_gutter);
+        statsView = view.findViewById(R.id.note_stats);
+        bodyGutter.setSource(bodyField);
         histories = new TextHistory[]{new TextHistory(""), new TextHistory(""), new TextHistory("")};
         titleField.addTextChangedListener(fieldWatcher(FIELD_TITLE, titleField));
         tagsField.addTextChangedListener(fieldWatcher(FIELD_TAGS, tagsField));
@@ -422,6 +431,7 @@ public class NoteFragment extends Fragment {
         readGroup.setVisibility(View.GONE);
         editGroup.setVisibility(View.VISIBLE);
         updateToolbar();
+        updateStats();
         App.addBeforeLock(flushDraft);
         offerDraft();
     }
@@ -678,8 +688,27 @@ public class NoteFragment extends Fragment {
     @Override
     public void onDestroyView() {
         handler.removeCallbacks(autosave);
+        handler.removeCallbacks(refreshStats);
         App.removeBeforeLock(flushDraft);
         super.onDestroyView();
+    }
+
+    /** Typing: the counts wait a moment, so long notes do not recount on every key. */
+    private void scheduleStats() {
+        handler.removeCallbacks(refreshStats);
+        handler.postDelayed(refreshStats, STATS_DELAY_MS);
+    }
+
+    /** Updates the status line and the line numbers from the body text. */
+    private void updateStats() {
+        if (bodyField == null || statsView == null || !editing) {
+            return;
+        }
+        handler.removeCallbacks(refreshStats);
+        final CharSequence text = bodyField.getText();
+        final int lines = TextStats.lines(text);
+        statsView.setText(getString(R.string.stats_format, TextStats.characters(text), lines));
+        bodyGutter.setLineCount(lines);
     }
 
     private TextWatcher fieldWatcher(final int index, final EditText field) {
@@ -709,6 +738,9 @@ public class NoteFragment extends Fragment {
                 Math.max(0, field.getSelectionEnd()), SystemClock.uptimeMillis());
         updateUndoItems();
         scheduleDraft();
+        if (index == FIELD_BODY) {
+            scheduleStats();
+        }
     }
 
     private void resetHistories() {
@@ -799,6 +831,7 @@ public class NoteFragment extends Fragment {
         bodyField.setText(texts[FIELD_BODY]);
         replaying = false;
         resetHistories();
+        updateStats();
         scheduleDraft();
     }
 
@@ -820,6 +853,7 @@ public class NoteFragment extends Fragment {
         final int length = state.text.length();
         field.setSelection(clamp(state.selectionStart, length), clamp(state.selectionEnd, length));
         updateUndoItems();
+        updateStats();
         scheduleDraft();
     }
 
@@ -933,6 +967,7 @@ public class NoteFragment extends Fragment {
         titleField.setText(draft.title);
         tagsField.setText(draft.tags);
         bodyField.setText(draft.body);
+        updateStats();
         scheduleDraft();
     }
 

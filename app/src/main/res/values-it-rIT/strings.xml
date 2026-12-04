@@ -187,4 +187,5 @@
     <string name="action_redoAll">Ripristina tutto</string>
     <string name="undoAll_title">Annullare tutte le modifiche?</string>
     <string name="undoAll_message">Titolo, tag e testo tornano come erano all\'inizio della modifica. Puoi ripristinare tutto finché non scrivi di nuovo.</string>
+    <string name="stats_format">Caratteri: %1$d · Righe: %2$d</string>
 </resources>

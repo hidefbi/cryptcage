@@ -186,4 +186,5 @@
     <string name="action_redoAll">Znovu vše</string>
     <string name="undoAll_title">Vrátit všechny změny?</string>
     <string name="undoAll_message">Nadpis, štítky a text se vrátí do stavu na začátku úprav. Dokud znovu nepíšete, můžete vše znovu provést.</string>
+    <string name="stats_format">Znaků: %1$d · Řádků: %2$d</string>
 </resources>

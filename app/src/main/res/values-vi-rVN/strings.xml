@@ -186,4 +186,5 @@
     <string name="action_redoAll">Làm lại tất cả</string>
     <string name="undoAll_title">Hoàn tác mọi thay đổi?</string>
     <string name="undoAll_message">Tiêu đề, thẻ và nội dung sẽ trở về như lúc bắt đầu chỉnh sửa. Có thể làm lại tất cả cho đến khi bạn gõ lại.</string>
+    <string name="stats_format">Ký tự: %1$d · Dòng: %2$d</string>
 </resources>

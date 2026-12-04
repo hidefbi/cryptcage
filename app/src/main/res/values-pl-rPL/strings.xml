@@ -186,4 +186,5 @@
     <string name="action_redoAll">Przywróć wszystko</string>
     <string name="undoAll_title">Cofnąć wszystkie zmiany?</string>
     <string name="undoAll_message">Tytuł, tagi i treść wrócą do stanu z chwili rozpoczęcia edycji. Wszystko można przywrócić, dopóki znów nie zaczniesz pisać.</string>
+    <string name="stats_format">Znaki: %1$d · Wiersze: %2$d</string>
 </resources>

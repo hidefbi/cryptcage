@@ -186,4 +186,5 @@
     <string name="action_redoAll">إعادة الكل</string>
     <string name="undoAll_title">التراجع عن كل التغييرات؟</string>
     <string name="undoAll_message">يعود العنوان والوسوم والنص إلى ما كانت عليه عند بدء التحرير. يمكن إعادة كل شيء حتى تكتب مرة أخرى.</string>
+    <string name="stats_format">الأحرف: %1$d · الأسطر: %2$d</string>
 </resources>

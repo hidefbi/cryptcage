@@ -186,4 +186,5 @@
     <string name="action_redoAll">ทำซ้ำทั้งหมด</string>
     <string name="undoAll_title">ยกเลิกการเปลี่ยนแปลงทั้งหมดหรือไม่</string>
     <string name="undoAll_message">ชื่อ แท็ก และเนื้อหาจะกลับไปเป็นอย่างที่เป็นตอนเริ่มแก้ไข จะทำซ้ำทั้งหมดได้จนกว่าคุณจะพิมพ์อีกครั้ง</string>
+    <string name="stats_format">อักขระ: %1$d · บรรทัด: %2$d</string>
 </resources>
