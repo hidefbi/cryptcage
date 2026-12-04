@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Қайталанатын таңбаларды, 1234 немесе abcd сияқты реттік қатарларды және qwer сияқты пернетақта жолдарын қолданбаңыз.</string>
     <string name="toast_draftFailed">Жобаны сақтау мүмкін болмады. Соңғы өзгерістер жоғалуы мүмкін.</string>
     <string name="toast_pdfPageFailed">Бұл бетті көрсету мүмкін емес</string>
+    <string name="action_undoAll">Барлығын болдырмау</string>
+    <string name="action_redoAll">Барлығын қайталау</string>
+    <string name="undoAll_title">Барлық өзгерісті болдырмау керек пе?</string>
+    <string name="undoAll_message">Тақырып, тегтер және мәтін өңдеу басталған кездегідей болады. Қайтадан теру алдына дейін барлығын қайталауға болады.</string>
 </resources>

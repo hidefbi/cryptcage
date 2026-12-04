@@ -225,4 +225,8 @@
     <string name="backup_mismatch">备份无法校验，请重试。</string>
     <string name="toast_draftFailed">无法保存草稿，最近的修改可能会丢失。</string>
     <string name="toast_pdfPageFailed">无法显示此页</string>
+    <string name="action_undoAll">全部撤销</string>
+    <string name="action_redoAll">全部重做</string>
+    <string name="undoAll_title">撤销所有更改？</string>
+    <string name="undoAll_message">标题、标签和正文会恢复到开始编辑时的样子。在你再次输入之前，可以全部重做。</string>
 </resources>

@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Vyhněte se opakování znaků, řadám jako 1234 nebo abcd a řadám klávesnice jako qwer.</string>
     <string name="toast_draftFailed">Koncept se nepodařilo uložit. Poslední změny se mohou ztratit.</string>
     <string name="toast_pdfPageFailed">Tuto stránku nelze zobrazit</string>
+    <string name="action_undoAll">Vrátit vše zpět</string>
+    <string name="action_redoAll">Znovu vše</string>
+    <string name="undoAll_title">Vrátit všechny změny?</string>
+    <string name="undoAll_message">Nadpis, štítky a text se vrátí do stavu na začátku úprav. Dokud znovu nepíšete, můžete vše znovu provést.</string>
 </resources>

@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Vältä toistuvia merkkejä, sarjoja kuten 1234 tai abcd ja näppäimistön rivejä kuten qwer.</string>
     <string name="toast_draftFailed">Luonnosta ei voitu tallentaa. Viimeisimmät muutokset voivat kadota.</string>
     <string name="toast_pdfPageFailed">Tätä sivua ei voi näyttää</string>
+    <string name="action_undoAll">Kumoa kaikki</string>
+    <string name="action_redoAll">Tee kaikki uudelleen</string>
+    <string name="undoAll_title">Kumotaanko kaikki muutokset?</string>
+    <string name="undoAll_message">Otsikko, tunnisteet ja teksti palautuvat siihen tilaan, jossa ne olivat muokkauksen alkaessa. Kaiken voi tehdä uudelleen, kunnes kirjoitat taas.</string>
 </resources>

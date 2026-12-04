@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Hindari karakter berulang, urutan seperti 1234 atau abcd, dan baris keyboard seperti qwer.</string>
     <string name="toast_draftFailed">Draf tidak dapat disimpan. Perubahan terakhir mungkin hilang.</string>
     <string name="toast_pdfPageFailed">Halaman ini tidak dapat ditampilkan</string>
+    <string name="action_undoAll">Batalkan semua</string>
+    <string name="action_redoAll">Ulangi semua</string>
+    <string name="undoAll_title">Batalkan semua perubahan?</string>
+    <string name="undoAll_message">Judul, tag, dan isi kembali seperti saat mulai mengedit. Semua bisa diulang sampai Anda mengetik lagi.</string>
 </resources>

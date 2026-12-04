@@ -183,4 +183,8 @@
     <string name="pw_too_simple">Evita caratteri ripetuti, sequenze come 1234 o abcd e file della tastiera come qwer.</string>
     <string name="toast_draftFailed">Impossibile salvare la bozza. Le ultime modifiche potrebbero andare perse.</string>
     <string name="toast_pdfPageFailed">Impossibile mostrare questa pagina</string>
+    <string name="action_undoAll">Annulla tutto</string>
+    <string name="action_redoAll">Ripristina tutto</string>
+    <string name="undoAll_title">Annullare tutte le modifiche?</string>
+    <string name="undoAll_message">Titolo, tag e testo tornano come erano all\'inizio della modifica. Puoi ripristinare tutto finché non scrivi di nuovo.</string>
 </resources>

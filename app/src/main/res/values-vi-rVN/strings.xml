@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Tránh ký tự lặp lại, chuỗi như 1234 hoặc abcd, và hàng phím như qwer.</string>
     <string name="toast_draftFailed">Không thể lưu bản nháp. Các thay đổi gần nhất có thể bị mất.</string>
     <string name="toast_pdfPageFailed">Không thể hiển thị trang này</string>
+    <string name="action_undoAll">Hoàn tác tất cả</string>
+    <string name="action_redoAll">Làm lại tất cả</string>
+    <string name="undoAll_title">Hoàn tác mọi thay đổi?</string>
+    <string name="undoAll_message">Tiêu đề, thẻ và nội dung sẽ trở về như lúc bắt đầu chỉnh sửa. Có thể làm lại tất cả cho đến khi bạn gõ lại.</string>
 </resources>

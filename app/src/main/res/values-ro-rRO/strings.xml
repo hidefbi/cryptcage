@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Evită caracterele repetate, șirurile precum 1234 sau abcd și rândurile de tastatură precum qwer.</string>
     <string name="toast_draftFailed">Ciorna nu a putut fi salvată. Ultimele modificări pot fi pierdute.</string>
     <string name="toast_pdfPageFailed">Această pagină nu poate fi afișată</string>
+    <string name="action_undoAll">Anulează tot</string>
+    <string name="action_redoAll">Refă tot</string>
+    <string name="undoAll_title">Anulezi toate modificările?</string>
+    <string name="undoAll_message">Titlul, etichetele și textul revin la starea de la începutul editării. Poți reface tot până scrii din nou.</string>
 </resources>

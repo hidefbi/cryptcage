@@ -182,4 +182,8 @@
     <string name="pw_too_simple">หลีกเลี่ยงอักขระที่ซ้ำกัน ลำดับอย่าง 1234 หรือ abcd และแถวปุ่มบนคีย์บอร์ดอย่าง qwer</string>
     <string name="toast_draftFailed">ไม่สามารถบันทึกฉบับร่างได้ การแก้ไขล่าสุดอาจหายไป</string>
     <string name="toast_pdfPageFailed">ไม่สามารถแสดงหน้านี้ได้</string>
+    <string name="action_undoAll">ยกเลิกทั้งหมด</string>
+    <string name="action_redoAll">ทำซ้ำทั้งหมด</string>
+    <string name="undoAll_title">ยกเลิกการเปลี่ยนแปลงทั้งหมดหรือไม่</string>
+    <string name="undoAll_message">ชื่อ แท็ก และเนื้อหาจะกลับไปเป็นอย่างที่เป็นตอนเริ่มแก้ไข จะทำซ้ำทั้งหมดได้จนกว่าคุณจะพิมพ์อีกครั้ง</string>
 </resources>

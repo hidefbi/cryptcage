@@ -1,4 +1,5 @@
 Unreleased
+* The note editor has undo all. It goes back to the title, tags and body from when editing started, and it asks first.
 * Drafts are saved half a second after each change instead of two seconds.
 * Locking saves the note being edited as a draft before the vault closes, so the last edit is not lost.
 * If a draft cannot be saved, a message says so once, until a save works again.

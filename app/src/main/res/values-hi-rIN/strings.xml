@@ -182,4 +182,8 @@
     <string name="pw_too_simple">दोहराए गए अक्षरों, 1234 या abcd जैसे क्रमों और qwer जैसी कीबोर्ड पंक्तियों से बचें।</string>
     <string name="toast_draftFailed">ड्राफ़्ट सेव नहीं हो सका। हाल के बदलाव खो सकते हैं।</string>
     <string name="toast_pdfPageFailed">यह पेज नहीं दिखाया जा सकता</string>
+    <string name="action_undoAll">सब पूर्ववत करें</string>
+    <string name="action_redoAll">सब फिर से करें</string>
+    <string name="undoAll_title">सभी बदलाव पूर्ववत करें?</string>
+    <string name="undoAll_message">शीर्षक, टैग और मुख्य पाठ वैसे ही हो जाएंगे जैसे संपादन शुरू करते समय थे। फिर से टाइप करने तक सब कुछ दोबारा किया जा सकता है।</string>
 </resources>

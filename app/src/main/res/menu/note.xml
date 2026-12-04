@@ -23,6 +23,14 @@
         app:showAsAction="ifRoom"
         android:title="@string/action_redo"/>
     <item
+        android:id="@+id/action_undoAll"
+        app:showAsAction="never"
+        android:title="@string/action_undoAll"/>
+    <item
+        android:id="@+id/action_redoAll"
+        app:showAsAction="never"
+        android:title="@string/action_redoAll"/>
+    <item
         android:id="@+id/action_save"
         android:icon="@drawable/icon_save"
         app:showAsAction="always"

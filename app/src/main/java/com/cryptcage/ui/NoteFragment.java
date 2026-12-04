@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -112,6 +113,10 @@ public class NoteFragment extends Fragment {
     private int lastField = FIELD_BODY;
     /** True while the screen sets the text itself, so that is not recorded as an edit. */
     private boolean replaying;
+    /** Title, tags and body as they were when editing started. Undo all goes back to them. */
+    private String[] editStart;
+    /** The text from before the last undo all. Redo all uses it. Cleared when the user types. */
+    private String[] beforeUndoAll;
 
     /** What is read from the vault for one note. It is built on the worker thread. */
     private static final class Loaded {
@@ -409,6 +414,8 @@ public class NoteFragment extends Fragment {
         tagsField.setText(originalTags);
         bodyField.setText(originalBody);
         replaying = false;
+        editStart = currentTexts();
+        beforeUndoAll = null;
         resetHistories();
         titleLayout.setHint(getString(fileMode ? R.string.file_hint_name : R.string.hint_field_title));
         tagsLayout.setVisibility(fileMode ? View.GONE : View.VISIBLE);
@@ -445,6 +452,8 @@ public class NoteFragment extends Fragment {
         menu.findItem(R.id.action_delete).setVisible(!editing && !readOnly);
         menu.findItem(R.id.action_undo).setVisible(editing);
         menu.findItem(R.id.action_redo).setVisible(editing);
+        menu.findItem(R.id.action_undoAll).setVisible(editing);
+        menu.findItem(R.id.action_redoAll).setVisible(editing);
         updateUndoItems();
     }
 
@@ -464,6 +473,10 @@ public class NoteFragment extends Fragment {
             undoEdit();
         } else if (id == R.id.action_redo) {
             redoEdit();
+        } else if (id == R.id.action_undoAll) {
+            confirmUndoAll();
+        } else if (id == R.id.action_redoAll) {
+            redoAll();
         } else if (id == R.id.action_edit) {
             enterEdit();
         } else if (id == R.id.action_save) {
@@ -691,6 +704,7 @@ public class NoteFragment extends Fragment {
             return;
         }
         lastField = index;
+        beforeUndoAll = null;
         histories[index].edited(field.getText().toString(), Math.max(0, field.getSelectionStart()),
                 Math.max(0, field.getSelectionEnd()), SystemClock.uptimeMillis());
         updateUndoItems();
@@ -718,6 +732,15 @@ public class NoteFragment extends Fragment {
         if (redo != null) {
             redo.setEnabled(histories[lastField].canRedo());
         }
+        final MenuItem undoAll = menu.findItem(R.id.action_undoAll);
+        if (undoAll != null) {
+            undoAll.setEnabled(editStart != null && (histories[FIELD_TITLE].canUndo()
+                    || histories[FIELD_TAGS].canUndo() || histories[FIELD_BODY].canUndo()));
+        }
+        final MenuItem redoAll = menu.findItem(R.id.action_redoAll);
+        if (redoAll != null) {
+            redoAll.setEnabled(beforeUndoAll != null);
+        }
     }
 
     private void undoEdit() {
@@ -730,6 +753,60 @@ public class NoteFragment extends Fragment {
         if (histories != null) {
             applyHistory(histories[lastField].redo());
         }
+    }
+
+    /** Asks first, since every change made after editing started is dropped. */
+    private void confirmUndoAll() {
+        if (editStart == null || !editing) {
+            return;
+        }
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.undoAll_title)
+                .setMessage(R.string.undoAll_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.action_undoAll, (dialog, which) -> undoAll())
+                .show();
+    }
+
+    /** Puts the title, tags and body back to how they were when editing started. */
+    private void undoAll() {
+        if (editStart == null || !editing) {
+            return;
+        }
+        final String[] now = currentTexts();
+        if (Arrays.equals(now, editStart)) {
+            return;
+        }
+        beforeUndoAll = now;
+        setTexts(editStart);
+    }
+
+    /** Brings back what the last undo all removed, until the user types again. */
+    private void redoAll() {
+        if (beforeUndoAll == null || !editing) {
+            return;
+        }
+        final String[] before = beforeUndoAll;
+        beforeUndoAll = null;
+        setTexts(before);
+    }
+
+    /** Sets all three fields as one change. The per-field undo starts again from the new text. */
+    private void setTexts(final String[] texts) {
+        replaying = true;
+        titleField.setText(texts[FIELD_TITLE]);
+        tagsField.setText(texts[FIELD_TAGS]);
+        bodyField.setText(texts[FIELD_BODY]);
+        replaying = false;
+        resetHistories();
+        scheduleDraft();
+    }
+
+    private String[] currentTexts() {
+        return new String[]{
+                titleField.getText().toString(),
+                tagsField.getText().toString(),
+                bodyField.getText().toString()};
     }
 
     private void applyHistory(final TextHistory.State state) {

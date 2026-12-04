@@ -252,4 +252,8 @@
     <string name="backup_mismatch">The backup could not be verified. Please try again.</string>
     <string name="toast_draftFailed">Could not save a draft. Recent edits may be lost.</string>
     <string name="toast_pdfPageFailed">This page cannot be shown</string>
+    <string name="action_undoAll">Undo all</string>
+    <string name="action_redoAll">Redo all</string>
+    <string name="undoAll_title">Undo all changes?</string>
+    <string name="undoAll_message">Title, tags and body go back to how they were when you started editing. You can redo all of it until you type again.</string>
 </resources>

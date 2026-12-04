@@ -182,4 +182,8 @@
     <string name="pw_too_simple">同じ文字の繰り返し、1234 や abcd のような連続した並び、qwer のようなキーボードの並びは避けてください。</string>
     <string name="toast_draftFailed">下書きを保存できませんでした。直前の変更が失われるかもしれません。</string>
     <string name="toast_pdfPageFailed">このページは表示できません</string>
+    <string name="action_undoAll">すべて元に戻す</string>
+    <string name="action_redoAll">すべてやり直す</string>
+    <string name="undoAll_title">すべての変更を元に戻しますか？</string>
+    <string name="undoAll_message">タイトル、タグ、本文を編集を始めたときの状態に戻します。次に入力するまで、すべてやり直せます。</string>
 </resources>

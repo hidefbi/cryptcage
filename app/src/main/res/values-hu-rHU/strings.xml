@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Kerüld az ismétlődő karaktereket, a 1234 vagy abcd típusú sorozatokat és a qwer típusú billentyűsorokat.</string>
     <string name="toast_draftFailed">A piszkozatot nem sikerült menteni. A legutóbbi módosítások elveszhetnek.</string>
     <string name="toast_pdfPageFailed">Ez az oldal nem jeleníthető meg</string>
+    <string name="action_undoAll">Mindent visszavon</string>
+    <string name="action_redoAll">Mindent újra</string>
+    <string name="undoAll_title">Minden módosítás visszavonása?</string>
+    <string name="undoAll_message">A cím, a címkék és a szöveg visszaáll arra, ahogy a szerkesztés elején voltak. Újra írásig mindent vissza lehet állítani.</string>
 </resources>

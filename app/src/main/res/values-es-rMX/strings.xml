@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Evita caracteres repetidos, secuencias como 1234 o abcd y filas del teclado como qwer.</string>
     <string name="toast_draftFailed">No se pudo guardar el borrador. Los últimos cambios podrían perderse.</string>
     <string name="toast_pdfPageFailed">No se puede mostrar esta página</string>
+    <string name="action_undoAll">Deshacer todo</string>
+    <string name="action_redoAll">Rehacer todo</string>
+    <string name="undoAll_title">¿Deshacer todos los cambios?</string>
+    <string name="undoAll_message">El título, las etiquetas y el texto vuelven a como estaban al empezar a editar. Puedes rehacer todo hasta que vuelvas a escribir.</string>
 </resources>

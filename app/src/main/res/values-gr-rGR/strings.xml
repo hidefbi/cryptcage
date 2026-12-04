@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Απόφυγε επαναλαμβανόμενους χαρακτήρες, σειρές όπως 1234 ή abcd και σειρές του πληκτρολογίου όπως qwer.</string>
     <string name="toast_draftFailed">Δεν ήταν δυνατή η αποθήκευση του προσχεδίου. Οι τελευταίες αλλαγές ενδέχεται να χαθούν.</string>
     <string name="toast_pdfPageFailed">Η σελίδα αυτή δεν μπορεί να εμφανιστεί</string>
+    <string name="action_undoAll">Αναίρεση όλων</string>
+    <string name="action_redoAll">Επαναφορά όλων</string>
+    <string name="undoAll_title">Αναίρεση όλων των αλλαγών;</string>
+    <string name="undoAll_message">Ο τίτλος, οι ετικέτες και το κείμενο επιστρέφουν όπως ήταν όταν ξεκίνησε η επεξεργασία. Μπορείτε να επαναφέρετε όλα μέχρι να γράψετε ξανά.</string>
 </resources>

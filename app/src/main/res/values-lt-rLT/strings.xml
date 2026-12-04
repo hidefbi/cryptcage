@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Venkite pasikartojančių simbolių, sekų kaip 1234 ar abcd ir klaviatūros eilių kaip qwer.</string>
     <string name="toast_draftFailed">Juodraščio išsaugoti nepavyko. Paskutiniai pakeitimai gali dingti.</string>
     <string name="toast_pdfPageFailed">Šio puslapio parodyti nepavyksta</string>
+    <string name="action_undoAll">Atšaukti viską</string>
+    <string name="action_redoAll">Pakartoti viską</string>
+    <string name="undoAll_title">Atšaukti visus pakeitimus?</string>
+    <string name="undoAll_message">Pavadinimas, žymos ir tekstas grįš į tokią būseną, kokia buvo pradedant redaguoti. Viską galima pakartoti, kol vėl nerašysite.</string>
 </resources>

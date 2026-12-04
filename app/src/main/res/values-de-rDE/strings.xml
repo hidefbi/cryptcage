@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Vermeide wiederholte Zeichen, Reihen wie 1234 oder abcd und Tastaturreihen wie qwer.</string>
     <string name="toast_draftFailed">Entwurf konnte nicht gespeichert werden. Die letzten Änderungen können verloren gehen.</string>
     <string name="toast_pdfPageFailed">Diese Seite kann nicht angezeigt werden</string>
+    <string name="action_undoAll">Alles rückgängig</string>
+    <string name="action_redoAll">Alles wiederholen</string>
+    <string name="undoAll_title">Alle Änderungen rückgängig machen?</string>
+    <string name="undoAll_message">Titel, Schlagwörter und Text werden auf den Stand zu Beginn der Bearbeitung zurückgesetzt. Bis du wieder tippst, kannst du alles wiederholen.</string>
 </resources>

@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Evite caracteres repetidos, sequências como 1234 ou abcd e linhas do teclado como qwer.</string>
     <string name="toast_draftFailed">Não foi possível guardar o rascunho. As últimas alterações podem perder-se.</string>
     <string name="toast_pdfPageFailed">Não é possível mostrar esta página</string>
+    <string name="action_undoAll">Anular tudo</string>
+    <string name="action_redoAll">Refazer tudo</string>
+    <string name="undoAll_title">Anular todas as alterações?</string>
+    <string name="undoAll_message">O título, as etiquetas e o texto voltam ao que eram quando começou a editar. Pode refazer tudo até voltar a escrever.</string>
 </resources>

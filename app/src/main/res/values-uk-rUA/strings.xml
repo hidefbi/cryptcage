@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Уникайте повторюваних символів, послідовностей на кшталт 1234 чи abcd та рядів клавіатури на кшталт qwer.</string>
     <string name="toast_draftFailed">Не вдалося зберегти чернетку. Останні зміни можуть загубитися.</string>
     <string name="toast_pdfPageFailed">Не вдалося показати цю сторінку</string>
+    <string name="action_undoAll">Скасувати все</string>
+    <string name="action_redoAll">Повторити все</string>
+    <string name="undoAll_title">Скасувати всі зміни?</string>
+    <string name="undoAll_message">Заголовок, мітки й текст повернуться до стану на початку редагування. Усе можна повторити, доки ви знову не почнете друкувати.</string>
 </resources>

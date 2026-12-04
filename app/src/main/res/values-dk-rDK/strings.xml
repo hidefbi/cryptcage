@@ -182,4 +182,8 @@
     <string name="pw_too_simple">Undgå gentagne tegn, rækker som 1234 eller abcd og tastaturrækker som qwer.</string>
     <string name="toast_draftFailed">Kladden kunne ikke gemmes. De seneste ændringer kan gå tabt.</string>
     <string name="toast_pdfPageFailed">Denne side kan ikke vises</string>
+    <string name="action_undoAll">Fortryd alt</string>
+    <string name="action_redoAll">Gentag alt</string>
+    <string name="undoAll_title">Fortryd alle ændringer?</string>
+    <string name="undoAll_message">Titel, mærker og tekst går tilbage til, som de var, da redigeringen startede. Du kan gentage alt, indtil du skriver igen.</string>
 </resources>

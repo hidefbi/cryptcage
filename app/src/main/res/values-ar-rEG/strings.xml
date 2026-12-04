@@ -182,4 +182,8 @@
     <string name="pw_too_simple">تجنّب تكرار الحروف، وتسلسلات مثل 1234 أو abcd، وصفوف لوحة المفاتيح مثل qwer.</string>
     <string name="toast_draftFailed">تعذر حفظ المسودة. قد تضيع آخر التعديلات.</string>
     <string name="toast_pdfPageFailed">لا يمكن عرض هذه الصفحة</string>
+    <string name="action_undoAll">التراجع عن الكل</string>
+    <string name="action_redoAll">إعادة الكل</string>
+    <string name="undoAll_title">التراجع عن كل التغييرات؟</string>
+    <string name="undoAll_message">يعود العنوان والوسوم والنص إلى ما كانت عليه عند بدء التحرير. يمكن إعادة كل شيء حتى تكتب مرة أخرى.</string>
 </resources>
