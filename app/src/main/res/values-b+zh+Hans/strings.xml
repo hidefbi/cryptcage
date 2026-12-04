@@ -230,4 +230,6 @@
     <string name="undoAll_title">撤销所有更改？</string>
     <string name="undoAll_message">标题、标签和正文会恢复到开始编辑时的样子。在你再次输入之前，可以全部重做。</string>
     <string name="stats_format">字符：%1$d · 行：%2$d</string>
+    <string name="action_focus">专注模式</string>
+    <string name="action_exitFocus">退出专注模式</string>
 </resources>

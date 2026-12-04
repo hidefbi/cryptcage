@@ -187,4 +187,6 @@
     <string name="undoAll_title">Отменить все изменения?</string>
     <string name="undoAll_message">Заголовок, метки и текст вернутся к тому виду, какой был, когда вы начали редактирование. Всё можно вернуть, пока вы снова не начнёте печатать.</string>
     <string name="stats_format">Символы: %1$d · Строки: %2$d</string>
+    <string name="action_focus">Режим фокусировки</string>
+    <string name="action_exitFocus">Выйти из режима фокусировки</string>
 </resources>

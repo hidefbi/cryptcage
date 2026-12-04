@@ -187,4 +187,6 @@
     <string name="undoAll_title">Batalkan semua perubahan?</string>
     <string name="undoAll_message">Judul, tag, dan isi kembali seperti saat mulai mengedit. Semua bisa diulang sampai Anda mengetik lagi.</string>
     <string name="stats_format">Karakter: %1$d · Baris: %2$d</string>
+    <string name="action_focus">Mode fokus</string>
+    <string name="action_exitFocus">Keluar dari mode fokus</string>
 </resources>

@@ -15,6 +15,7 @@ The app has no network access and no account. Nothing leaves the device unless y
 - Filter the list by all items, notes or files, and by tag. Search looks through titles and bodies.
 - Make an entry read-only. A read-only entry can still be opened and viewed, but it cannot be edited, starred, copied or deleted.
 - Drag entries into your own order.
+- Focus mode in the note editor hides the toolbar and tags, so you can just write. A button at the top right brings them back.
 - The note editor shows the character and line count, with line numbers beside the text.
 - Use undo, redo, and undo all in the note editor. Undo all goes back to the text from when you started editing, and it asks first. Text you have not saved yet is kept as a draft in the vault.
 - Keep several vaults, each with its own password.

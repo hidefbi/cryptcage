@@ -187,4 +187,6 @@
     <string name="undoAll_title">Барлық өзгерісті болдырмау керек пе?</string>
     <string name="undoAll_message">Тақырып, тегтер және мәтін өңдеу басталған кездегідей болады. Қайтадан теру алдына дейін барлығын қайталауға болады.</string>
     <string name="stats_format">Таңбалар: %1$d · Жолдар: %2$d</string>
+    <string name="action_focus">Назар аудару режимі</string>
+    <string name="action_exitFocus">Назар аудару режимінен шығу</string>
 </resources>

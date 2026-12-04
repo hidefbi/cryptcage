@@ -187,4 +187,6 @@
     <string name="undoAll_title">Annuler toutes les modifications ?</string>
     <string name="undoAll_message">Le titre, les étiquettes et le texte reviennent à leur état au début de la modification. Vous pouvez tout rétablir jusqu\'à la prochaine saisie.</string>
     <string name="stats_format">Caractères : %1$d · Lignes : %2$d</string>
+    <string name="action_focus">Mode concentration</string>
+    <string name="action_exitFocus">Quitter le mode concentration</string>
 </resources>

@@ -187,4 +187,6 @@
     <string name="undoAll_title">Hoàn tác mọi thay đổi?</string>
     <string name="undoAll_message">Tiêu đề, thẻ và nội dung sẽ trở về như lúc bắt đầu chỉnh sửa. Có thể làm lại tất cả cho đến khi bạn gõ lại.</string>
     <string name="stats_format">Ký tự: %1$d · Dòng: %2$d</string>
+    <string name="action_focus">Chế độ tập trung</string>
+    <string name="action_exitFocus">Thoát chế độ tập trung</string>
 </resources>

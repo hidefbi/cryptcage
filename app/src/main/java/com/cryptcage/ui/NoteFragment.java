@@ -27,6 +27,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.MultiAutoCompleteTextView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -122,6 +123,9 @@ public class NoteFragment extends Fragment {
     private String[] beforeUndoAll;
     private LineNumberGutter bodyGutter;
     private TextView statsView;
+    /** Focus mode hides the toolbar and the tags while editing. Only the title and the text stay. */
+    private boolean focusMode;
+    private View focusBar;
     private final Runnable refreshStats = this::updateStats;
 
     /** What is read from the vault for one note. It is built on the worker thread. */
@@ -186,6 +190,11 @@ public class NoteFragment extends Fragment {
         bodyGutter = view.findViewById(R.id.body_gutter);
         statsView = view.findViewById(R.id.note_stats);
         bodyGutter.setSource(bodyField);
+        focusBar = view.findViewById(R.id.focus_bar);
+        final ImageButton exitFocus = view.findViewById(R.id.focus_exit);
+        exitFocus.setImageDrawable(SecureActivity.themeDrawable(requireContext(),
+                androidx.appcompat.R.attr.actionModeCloseDrawable));
+        exitFocus.setOnClickListener(v -> setFocusMode(false));
         histories = new TextHistory[]{new TextHistory(""), new TextHistory(""), new TextHistory("")};
         titleField.addTextChangedListener(fieldWatcher(FIELD_TITLE, titleField));
         tagsField.addTextChangedListener(fieldWatcher(FIELD_TAGS, tagsField));
@@ -464,7 +473,9 @@ public class NoteFragment extends Fragment {
         menu.findItem(R.id.action_redo).setVisible(editing);
         menu.findItem(R.id.action_undoAll).setVisible(editing);
         menu.findItem(R.id.action_redoAll).setVisible(editing);
+        menu.findItem(R.id.action_focus).setVisible(editing);
         updateUndoItems();
+        applyFocusMode();
     }
 
     private void onNavigation() {
@@ -487,6 +498,8 @@ public class NoteFragment extends Fragment {
             confirmUndoAll();
         } else if (id == R.id.action_redoAll) {
             redoAll();
+        } else if (id == R.id.action_focus) {
+            setFocusMode(true);
         } else if (id == R.id.action_edit) {
             enterEdit();
         } else if (id == R.id.action_save) {
@@ -691,6 +704,25 @@ public class NoteFragment extends Fragment {
         handler.removeCallbacks(refreshStats);
         App.removeBeforeLock(flushDraft);
         super.onDestroyView();
+    }
+
+    private void setFocusMode(final boolean on) {
+        focusMode = on;
+        applyFocusMode();
+    }
+
+    /** Hides the toolbar and the tags in focus mode. Outside editing, focus mode always ends. */
+    private void applyFocusMode() {
+        if (toolbar == null || focusBar == null) {
+            return;
+        }
+        if (!editing) {
+            focusMode = false;
+        }
+        final boolean focus = focusMode && editing;
+        toolbar.setVisibility(focus ? View.GONE : View.VISIBLE);
+        focusBar.setVisibility(focus ? View.VISIBLE : View.GONE);
+        tagsLayout.setVisibility(focus || fileMode ? View.GONE : View.VISIBLE);
     }
 
     /** Typing: the counts wait a moment, so long notes do not recount on every key. */

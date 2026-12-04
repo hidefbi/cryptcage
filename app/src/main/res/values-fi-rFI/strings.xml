@@ -187,4 +187,6 @@
     <string name="undoAll_title">Kumotaanko kaikki muutokset?</string>
     <string name="undoAll_message">Otsikko, tunnisteet ja teksti palautuvat siihen tilaan, jossa ne olivat muokkauksen alkaessa. Kaiken voi tehdä uudelleen, kunnes kirjoitat taas.</string>
     <string name="stats_format">Merkkejä: %1$d · Rivejä: %2$d</string>
+    <string name="action_focus">Tarkennustila</string>
+    <string name="action_exitFocus">Poistu tarkennustilasta</string>
 </resources>

@@ -187,4 +187,6 @@
     <string name="undoAll_title">Anular todas as alterações?</string>
     <string name="undoAll_message">O título, as etiquetas e o texto voltam ao que eram quando começou a editar. Pode refazer tudo até voltar a escrever.</string>
     <string name="stats_format">Caracteres: %1$d · Linhas: %2$d</string>
+    <string name="action_focus">Modo de foco</string>
+    <string name="action_exitFocus">Sair do modo de foco</string>
 </resources>

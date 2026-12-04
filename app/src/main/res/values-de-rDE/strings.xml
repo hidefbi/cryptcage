@@ -187,4 +187,6 @@
     <string name="undoAll_title">Alle Änderungen rückgängig machen?</string>
     <string name="undoAll_message">Titel, Schlagwörter und Text werden auf den Stand zu Beginn der Bearbeitung zurückgesetzt. Bis du wieder tippst, kannst du alles wiederholen.</string>
     <string name="stats_format">Zeichen: %1$d · Zeilen: %2$d</string>
+    <string name="action_focus">Fokusmodus</string>
+    <string name="action_exitFocus">Fokusmodus beenden</string>
 </resources>

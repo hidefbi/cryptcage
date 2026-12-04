@@ -187,4 +187,6 @@
     <string name="undoAll_title">Anulezi toate modificările?</string>
     <string name="undoAll_message">Titlul, etichetele și textul revin la starea de la începutul editării. Poți reface tot până scrii din nou.</string>
     <string name="stats_format">Caractere: %1$d · Rânduri: %2$d</string>
+    <string name="action_focus">Mod concentrare</string>
+    <string name="action_exitFocus">Ieși din modul concentrare</string>
 </resources>

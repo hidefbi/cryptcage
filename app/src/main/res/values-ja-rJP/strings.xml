@@ -187,4 +187,6 @@
     <string name="undoAll_title">すべての変更を元に戻しますか？</string>
     <string name="undoAll_message">タイトル、タグ、本文を編集を始めたときの状態に戻します。次に入力するまで、すべてやり直せます。</string>
     <string name="stats_format">文字数: %1$d · 行数: %2$d</string>
+    <string name="action_focus">集中モード</string>
+    <string name="action_exitFocus">集中モードを終了</string>
 </resources>

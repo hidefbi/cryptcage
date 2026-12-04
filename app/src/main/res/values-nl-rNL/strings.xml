@@ -187,4 +187,6 @@
     <string name="undoAll_title">Alle wijzigingen ongedaan maken?</string>
     <string name="undoAll_message">Titel, tags en tekst gaan terug naar hoe ze waren toen je begon te bewerken. Je kunt alles opnieuw doen tot je weer typt.</string>
     <string name="stats_format">Tekens: %1$d · Regels: %2$d</string>
+    <string name="action_focus">Focusmodus</string>
+    <string name="action_exitFocus">Focusmodus sluiten</string>
 </resources>

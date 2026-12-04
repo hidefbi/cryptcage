@@ -187,4 +187,6 @@
     <string name="undoAll_title">Скасувати всі зміни?</string>
     <string name="undoAll_message">Заголовок, мітки й текст повернуться до стану на початку редагування. Усе можна повторити, доки ви знову не почнете друкувати.</string>
     <string name="stats_format">Символи: %1$d · Рядки: %2$d</string>
+    <string name="action_focus">Режим фокусування</string>
+    <string name="action_exitFocus">Вийти з режиму фокусування</string>
 </resources>

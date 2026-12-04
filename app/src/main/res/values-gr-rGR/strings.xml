@@ -187,4 +187,6 @@
     <string name="undoAll_title">Αναίρεση όλων των αλλαγών;</string>
     <string name="undoAll_message">Ο τίτλος, οι ετικέτες και το κείμενο επιστρέφουν όπως ήταν όταν ξεκίνησε η επεξεργασία. Μπορείτε να επαναφέρετε όλα μέχρι να γράψετε ξανά.</string>
     <string name="stats_format">Χαρακτήρες: %1$d · Γραμμές: %2$d</string>
+    <string name="action_focus">Λειτουργία εστίασης</string>
+    <string name="action_exitFocus">Έξοδος από τη λειτουργία εστίασης</string>
 </resources>

@@ -187,4 +187,6 @@
     <string name="undoAll_title">¿Deshacer todos los cambios?</string>
     <string name="undoAll_message">El título, las etiquetas y el texto vuelven a como estaban al empezar a editar. Puedes rehacer todo hasta que vuelvas a escribir.</string>
     <string name="stats_format">Caracteres: %1$d · Líneas: %2$d</string>
+    <string name="action_focus">Modo concentración</string>
+    <string name="action_exitFocus">Salir del modo concentración</string>
 </resources>
