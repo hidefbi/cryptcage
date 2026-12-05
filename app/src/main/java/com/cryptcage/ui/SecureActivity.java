@@ -19,8 +19,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -41,6 +43,9 @@ public abstract class SecureActivity extends AppCompatActivity {
 
     /** The palette that was applied when this screen was created. */
     private String paletteAtCreate;
+
+    /** Paints the status bar area in {@link #statusBarColor()}. Added once to the content view. */
+    private View statusScrim;
 
     /** Screens that show note data return true. The database picker returns false. */
     protected boolean needsVault() {
@@ -92,15 +97,26 @@ public abstract class SecureActivity extends AppCompatActivity {
     }
 
     /**
+     * The colour of the status bar area. It is the top colour of the screen, so the bar and the
+     * screen below it look like one piece. Screens with a coloured header override this.
+     */
+    protected int statusBarColor() {
+        return statusBarFollowsBackground()
+                ? themeBackground()
+                : themeColor(com.google.android.material.R.attr.colorSurface);
+    }
+
+    /**
      * The window is drawn behind the system bars, and {@link SystemBars} pads the content so
-     * nothing sits under them. This only sets the status icons: dark on light screens, light at night.
+     * nothing sits under them. The status area is painted with {@link #statusBarColor()}, which
+     * Android 15 and later would otherwise leave to the system. The status icons are dark on a
+     * light colour and light on a dark one.
      */
     private void applySystemBars() {
         final Window window = getWindow();
-        final boolean night = (getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        final int color = statusBarColor();
         new WindowInsetsControllerCompat(window, window.getDecorView())
-                .setAppearanceLightStatusBars(!night);
+                .setAppearanceLightStatusBars(ColorUtils.calculateLuminance(color) > 0.5);
     }
 
     @Override
@@ -132,13 +148,20 @@ public abstract class SecureActivity extends AppCompatActivity {
         }
         // The status bar area shows this colour. Screens with a toolbar use the surface colour, which
         // is the toolbar's colour, so the two look like one piece.
-        content.setBackgroundColor(statusBarFollowsBackground()
-                ? themeBackground()
-                : themeColor(com.google.android.material.R.attr.colorSurface));
+        content.setBackgroundColor(statusBarColor());
         if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
-            final View root = ((ViewGroup) content).getChildAt(0);
+            final ViewGroup group = (ViewGroup) content;
+            final View root = group.getChildAt(0);
             root.setBackgroundColor(themeBackground());
-            SystemBars.fit(root);
+            if (statusScrim == null) {
+                statusScrim = new View(this);
+            }
+            statusScrim.setBackgroundColor(statusBarColor());
+            if (statusScrim.getParent() != group) {
+                group.addView(statusScrim, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, 0));
+            }
+            SystemBars.fit(root, statusScrim);
         }
     }
 

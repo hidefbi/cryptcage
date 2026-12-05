@@ -1,4 +1,7 @@
 Unreleased
+* The status bar takes the colour at the top of each screen, so it matches the header of the note list and the palette in use.
+* The tags of a note are chips that can be removed. Type a comma or press Done to add a tag.
+* The note body sits in one rounded panel, with the line numbers inside it, on the same left edge as the title.
 * The note editor has a preview for a little Markdown: headings, bold, italic, code, lists, quotes and dividers. Links show as plain text, and the note stays plain text.
 * The note editor has a focus mode from the menu. It hides the toolbar and tags, and a button at the top right turns it off.
 * The note editor shows the character and line count, with line numbers beside the text. The line numbers are hidden above 20,000 lines.

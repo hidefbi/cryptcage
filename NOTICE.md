@@ -38,6 +38,7 @@ This list covers the changes made by hidefbi in 2026, from the first import in t
 - A read-only entry no longer offers Copy (duplicate) or Copy to clipboard. It can still be viewed, shared and exported.
 - The header of the unlocked screen uses the colour of the chosen palette instead of a fixed dark colour. The search field is a light card with an outline.
 - The About screen uses the theme without an action bar, because it supplies its own toolbar.
+- The status bar area is painted with the top colour of each screen, instead of the system colour. The note editor shows its tags as removable chips, and its body sits in one rounded panel with the line numbers inside.
 - The unlocked screen's toolbar shows only the settings icon. The sort and About items are removed, and About opens from the settings. The alphabetical order is removed; a drag still sets the manual order.
 - Test coverage was added for the storage format, compaction, password change and the vault session.
 - A whole-vault backup can be saved from the note list menu. It is a byte-for-byte copy of the vault file, encrypted with the same master password, so it is restored by importing it and opening it with that password. The copy is checked by its SHA-256 digest before the message says it is saved. The code is in VaultBackup.

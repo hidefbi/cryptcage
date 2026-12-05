@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2026 hidefbi
- * Part of CryptCage, which is based on NoteCrypt Pro (see NOTICE.md).
+ * Copyright (C) Ludovico de Nittis
+ * Modified by hidefbi, 2026. The changes are listed in NOTICE.md.
  * Distributed under the GNU General Public License, version 3 or later.
  * See the LICENSE file in the project root.
  */

@@ -23,10 +23,22 @@ final class SystemBars {
     }
 
     static void fit(final View root) {
+        fit(root, null);
+    }
+
+    /**
+     * As {@link #fit(View)}, and the status bar scrim, if given, is made as tall as the status bar
+     * so that it covers that area with its own colour.
+     */
+    static void fit(final View root, final View statusScrim) {
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             final Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             final int keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
             view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, keyboard));
+            if (statusScrim != null && statusScrim.getLayoutParams().height != bars.top) {
+                statusScrim.getLayoutParams().height = bars.top;
+                statusScrim.requestLayout();
+            }
             return WindowInsetsCompat.CONSUMED;
         });
     }

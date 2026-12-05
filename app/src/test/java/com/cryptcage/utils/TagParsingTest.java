@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2026 hidefbi
- * Part of CryptCage, which is based on NoteCrypt Pro (see NOTICE.md).
+ * Copyright (C) Ludovico de Nittis
+ * Modified by hidefbi, 2026. The changes are listed in NOTICE.md.
  * Distributed under the GNU General Public License, version 3 or later.
  * See the LICENSE file in the project root.
  */
@@ -30,6 +30,20 @@ public class TagParsingTest {
     @Test
     public void duplicatesAndBlanksAreDropped() {
         assertEquals("Work, home", TagText.cleanTags(" Work ,, work, home ,"));
+    }
+
+    @Test
+    public void addTagKeepsOrderAndDropsDuplicates() {
+        assertEquals("Work, home, travel", TagText.addTag("Work, home", " travel "));
+        assertEquals("Work, home", TagText.addTag("Work, home", "HOME"));
+        assertEquals("Work", TagText.addTag("", "Work"));
+    }
+
+    @Test
+    public void removeTagIgnoresCaseAndKeepsTheRest() {
+        assertEquals("Work, Travel", TagText.removeTag("Work, home, Travel", "HOME"));
+        assertEquals("Work, home", TagText.removeTag("Work, home", "missing"));
+        assertEquals("", TagText.removeTag("Work", "work"));
     }
 
     @Test

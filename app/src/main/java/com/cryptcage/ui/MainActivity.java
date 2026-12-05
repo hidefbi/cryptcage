@@ -1,6 +1,6 @@
 /*
- * Copyright (C) 2026 hidefbi
- * Part of CryptCage, which is based on NoteCrypt Pro (see NOTICE.md).
+ * Copyright (C) Ludovico de Nittis
+ * Modified by hidefbi, 2026. The changes are listed in NOTICE.md.
  * Distributed under the GNU General Public License, version 3 or later.
  * See the LICENSE file in the project root.
  */
@@ -261,6 +261,14 @@ public class MainActivity extends SecureActivity
                 this::writeBackup);
         exportFlow = new ExportFlow(this);
         updateToolbarMenu();
+    }
+
+    /** The header of the note list uses the primary container colour, so the status bar matches it. */
+    @Override
+    protected int statusBarColor() {
+        final android.util.TypedValue value = new android.util.TypedValue();
+        getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimaryContainer, value, true);
+        return value.data;
     }
 
     @Override

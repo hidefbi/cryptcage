@@ -26,6 +26,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.MultiAutoCompleteTextView;
@@ -42,12 +43,15 @@ import com.cryptcage.utils.FileKinds;
 import com.cryptcage.utils.Draft;
 import com.cryptcage.utils.DraftStore;
 import com.cryptcage.utils.FileTypes;
+import com.cryptcage.utils.TagText;
 import com.cryptcage.utils.TextHistory;
 import com.cryptcage.utils.TextStats;
 import com.cryptcage.utils.VaultException;
 import com.cryptcage.utils.VaultSession;
 import com.cryptcage.R;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -155,9 +159,13 @@ public class NoteFragment extends Fragment {
     private TextView bodyView;
     private TextView emptyView;
     private TextInputLayout titleLayout;
-    private TextInputLayout tagsLayout;
+    private View tagsLayout;
     private TextInputEditText titleField;
     private MultiAutoCompleteTextView tagsField;
+    /** Shows the tags in tagsField as chips. Each chip's close icon removes its tag. */
+    private ChipGroup tagChips;
+    /** Where a new tag is typed. A comma, Done or losing focus turns the text into a tag. */
+    private AutoCompleteTextView tagInput;
     private TextInputEditText bodyField;
 
     /** A fragment for the note with this id. A negative id starts a new note in edit mode. */
@@ -190,12 +198,15 @@ public class NoteFragment extends Fragment {
         tagsLayout = view.findViewById(R.id.tags_layout);
         titleField = view.findViewById(R.id.field_title);
         tagsField = view.findViewById(R.id.field_tags);
+        tagChips = view.findViewById(R.id.tag_chips);
+        tagInput = view.findViewById(R.id.field_tag_input);
         bodyField = view.findViewById(R.id.field_body);
         bodyGutter = view.findViewById(R.id.body_gutter);
         statsView = view.findViewById(R.id.note_stats);
         bodyGutter.setSource(bodyField);
         focusBar = view.findViewById(R.id.focus_bar);
         bodyRow = view.findViewById(R.id.body_row);
+        bodyRow.setBackground(bodyPanelBackground(requireContext()));
         previewView = view.findViewById(R.id.note_preview);
         final ImageButton exitFocus = view.findViewById(R.id.focus_exit);
         exitFocus.setImageDrawable(SecureActivity.themeDrawable(requireContext(),
@@ -204,6 +215,7 @@ public class NoteFragment extends Fragment {
         histories = new TextHistory[]{new TextHistory(""), new TextHistory(""), new TextHistory("")};
         titleField.addTextChangedListener(fieldWatcher(FIELD_TITLE, titleField));
         tagsField.addTextChangedListener(fieldWatcher(FIELD_TAGS, tagsField));
+        tagsField.addTextChangedListener(afterEdit(this::renderTagChips));
         bodyField.addTextChangedListener(fieldWatcher(FIELD_BODY, bodyField));
 
         twoPane = requireArguments().getBoolean(ARG_TWO_PANE, false);
@@ -214,7 +226,16 @@ public class NoteFragment extends Fragment {
             removedLater();
             return;
         }
-        tagsField.setTokenizer(new TagTokenizer());
+        tagInput.addTextChangedListener(afterEdit(this::commitTagsWithSeparator));
+        tagInput.setOnEditorActionListener((field, actionId, event) -> {
+            commitTagInput();
+            return true;
+        });
+        tagInput.setOnFocusChangeListener((field, hasFocus) -> {
+            if (!hasFocus) {
+                commitTagInput();
+            }
+        });
 
         toolbar.inflateMenu(R.menu.note);
         toolbar.setOnMenuItemClickListener(this::onMenuItem);
@@ -292,7 +313,7 @@ public class NoteFragment extends Fragment {
         originalTitle = in.title;
         originalTags = in.tags;
         originalBody = in.body;
-        tagsField.setAdapter(new ArrayAdapter<>(requireContext(),
+        tagInput.setAdapter(new ArrayAdapter<>(requireContext(),
                 android.R.layout.simple_dropdown_item_1line, in.knownTags));
         final Bundle restore = pendingRestore;
         pendingRestore = null;
@@ -312,7 +333,7 @@ public class NoteFragment extends Fragment {
                     ? new ArrayList<>() : new ArrayList<>(session.vault.tagCounts().keySet());
             Tasks.ui(() -> {
                 if (isAdded() && tagsField != null) {
-                    tagsField.setAdapter(new ArrayAdapter<>(requireContext(),
+                    tagInput.setAdapter(new ArrayAdapter<>(requireContext(),
                             android.R.layout.simple_dropdown_item_1line, known));
                 }
             });
@@ -555,6 +576,7 @@ public class NoteFragment extends Fragment {
     private boolean isChanged() {
         return !originalTitle.equals(titleField.getText().toString())
                 || !originalTags.equals(tagsField.getText().toString())
+                || !tagInput.getText().toString().trim().isEmpty()
                 || !originalBody.equals(bodyField.getText().toString());
     }
 
@@ -563,6 +585,7 @@ public class NoteFragment extends Fragment {
         if (session == null) {
             return;
         }
+        commitTagInput();
         final String title = titleField.getText().toString();
         final String body = bodyField.getText().toString();
         if (fileMode) {
@@ -775,6 +798,75 @@ public class NoteFragment extends Fragment {
         final int lines = TextStats.lines(text);
         statsView.setText(getString(R.string.stats_format, TextStats.characters(text), lines));
         bodyGutter.setLineCount(lines);
+    }
+
+    /** The rounded panel behind the note body, in the theme's container colour. */
+    private static android.graphics.drawable.Drawable bodyPanelBackground(final android.content.Context context) {
+        final android.util.TypedValue value = new android.util.TypedValue();
+        context.getTheme().resolveAttribute(
+                com.google.android.material.R.attr.colorSurfaceContainerLow, value, true);
+        final android.graphics.drawable.GradientDrawable panel = new android.graphics.drawable.GradientDrawable();
+        panel.setColor(value.data);
+        panel.setCornerRadius(16 * context.getResources().getDisplayMetrics().density);
+        return panel;
+    }
+
+    /** Rebuilds the chips from the tag text, so undo, redo and drafts show the same tags as the text. */
+    private void renderTagChips() {
+        if (tagChips == null || tagsField == null) {
+            return;
+        }
+        tagChips.removeAllViews();
+        for (final String tag : TagText.splitTags(tagsField.getText().toString())) {
+            final Chip chip = new Chip(requireContext());
+            chip.setText(tag);
+            chip.setCloseIconVisible(true);
+            chip.setCloseIconContentDescription(getString(R.string.action_delete));
+            chip.setOnCloseIconClickListener(
+                    view -> tagsField.setText(TagText.removeTag(tagsField.getText().toString(), tag)));
+            tagChips.addView(chip);
+        }
+    }
+
+    private void commitTagsWithSeparator() {
+        if (TagText.hasSeparator(tagInput.getText().toString())) {
+            commitTagInput();
+        }
+    }
+
+    /** Turns the text in the tag box into tags, and clears the box. */
+    private void commitTagInput() {
+        if (tagInput == null) {
+            return;
+        }
+        final String typed = tagInput.getText().toString();
+        if (typed.trim().isEmpty()) {
+            return;
+        }
+        String tags = tagsField.getText().toString();
+        for (final String part : TagText.splitTags(typed)) {
+            tags = TagText.addTag(tags, part);
+        }
+        tagInput.setText("");
+        tagsField.setText(tags);
+    }
+
+    /** A watcher that runs one action after each change, and ignores the text itself. */
+    private static TextWatcher afterEdit(final Runnable action) {
+        return new TextWatcher() {
+            @Override
+            public void beforeTextChanged(final CharSequence s, final int start, final int count, final int after) {
+            }
+
+            @Override
+            public void onTextChanged(final CharSequence s, final int start, final int before, final int count) {
+            }
+
+            @Override
+            public void afterTextChanged(final Editable s) {
+                action.run();
+            }
+        };
     }
 
     private TextWatcher fieldWatcher(final int index, final EditText field) {
