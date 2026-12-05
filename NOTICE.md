@@ -22,6 +22,7 @@ This list covers the changes made by hidefbi in 2026, from the first import in t
 - Any supported file type can be imported, and files can be added from the start screen.
 - Unused code, contributor names and developer links were removed. The license and copyright notices were kept.
 - A long press on a note opens a menu with select, export, copy, read-only and delete. The list can be reordered by dragging, and a read-only note cannot be changed, starred or deleted.
+- The editor has a preview for a small part of Markdown: headings, bold, italic, inline code, code blocks, lists, quotes and dividers. The preview is not saved, and links show as plain text.
 - Focus mode hides the toolbar and the tags while you edit. A small button at the top right turns it off.
 - The note editor shows a character and line count, and line numbers beside the text. The line numbers are hidden above 20,000 lines.
 - The note editor has undo and redo. Undo all goes back to the title, tags and body from when editing started, after a confirmation, and redo all can bring them back until the next key press. Unsaved text is kept as a draft sealed with the vault key, and it is offered again when the note is opened. Drafts are saved half a second after a change, and a lock saves the current draft first. A note body can be at most 8 MB when it is written. KeePass databases (.kdbx) can be stored as files.

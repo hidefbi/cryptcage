@@ -189,4 +189,5 @@
     <string name="stats_format">Таңбалар: %1$d · Жолдар: %2$d</string>
     <string name="action_focus">Назар аудару режимі</string>
     <string name="action_exitFocus">Назар аудару режимінен шығу</string>
+    <string name="action_preview">Алдын ала қарау</string>
 </resources>

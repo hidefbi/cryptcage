@@ -66,7 +66,7 @@ To mark a note as important or favorite note,
 
 **I like to format my texts, does CryptCage support markdown text styling?**
 
-- No, CryptCage does not support markdown text styling, but the formats can be inputted when creating a note and you can preview with on a platform that supports markdown.
+- A little. The editor has a preview in its menu. It shows headings, bold, italic, inline code, code blocks, lists, quotes and dividers. Links show only their text. The note itself stays plain text, and the preview is not saved. Tables and images are shown as typed.
 
 **What's the purpose of tags?**
 

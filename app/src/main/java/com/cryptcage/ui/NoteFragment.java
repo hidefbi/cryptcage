@@ -126,6 +126,10 @@ public class NoteFragment extends Fragment {
     /** Focus mode hides the toolbar and the tags while editing. Only the title and the text stay. */
     private boolean focusMode;
     private View focusBar;
+    /** Preview of the body as Markdown. Shown in place of the body field, and never saved. */
+    private boolean previewing;
+    private View bodyRow;
+    private TextView previewView;
     private final Runnable refreshStats = this::updateStats;
 
     /** What is read from the vault for one note. It is built on the worker thread. */
@@ -191,6 +195,8 @@ public class NoteFragment extends Fragment {
         statsView = view.findViewById(R.id.note_stats);
         bodyGutter.setSource(bodyField);
         focusBar = view.findViewById(R.id.focus_bar);
+        bodyRow = view.findViewById(R.id.body_row);
+        previewView = view.findViewById(R.id.note_preview);
         final ImageButton exitFocus = view.findViewById(R.id.focus_exit);
         exitFocus.setImageDrawable(SecureActivity.themeDrawable(requireContext(),
                 androidx.appcompat.R.attr.actionModeCloseDrawable));
@@ -474,8 +480,11 @@ public class NoteFragment extends Fragment {
         menu.findItem(R.id.action_undoAll).setVisible(editing);
         menu.findItem(R.id.action_redoAll).setVisible(editing);
         menu.findItem(R.id.action_focus).setVisible(editing);
+        menu.findItem(R.id.action_preview).setVisible(editing)
+                .setTitle(previewing ? R.string.action_edit : R.string.action_preview);
         updateUndoItems();
         applyFocusMode();
+        applyPreview();
     }
 
     private void onNavigation() {
@@ -500,6 +509,8 @@ public class NoteFragment extends Fragment {
             redoAll();
         } else if (id == R.id.action_focus) {
             setFocusMode(true);
+        } else if (id == R.id.action_preview) {
+            setPreview(!previewing);
         } else if (id == R.id.action_edit) {
             enterEdit();
         } else if (id == R.id.action_save) {
@@ -704,6 +715,29 @@ public class NoteFragment extends Fragment {
         handler.removeCallbacks(refreshStats);
         App.removeBeforeLock(flushDraft);
         super.onDestroyView();
+    }
+
+    /** Shows the body as Markdown, or back as editable text. The preview is never saved. */
+    private void setPreview(final boolean on) {
+        previewing = on && editing;
+        if (previewing) {
+            previewView.setText(MarkdownPreview.render(requireContext(), bodyField.getText().toString()));
+        }
+        updateToolbar();
+    }
+
+    /** Swaps the body and the counts for the preview. Outside editing, the preview always ends. */
+    private void applyPreview() {
+        if (bodyRow == null || previewView == null) {
+            return;
+        }
+        if (!editing) {
+            previewing = false;
+        }
+        final boolean show = previewing && editing;
+        bodyRow.setVisibility(show ? View.GONE : View.VISIBLE);
+        statsView.setVisibility(show ? View.GONE : View.VISIBLE);
+        previewView.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     private void setFocusMode(final boolean on) {

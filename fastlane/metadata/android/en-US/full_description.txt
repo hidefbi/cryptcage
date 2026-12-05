@@ -6,6 +6,7 @@
 <li>Filter by tag, and search titles and bodies.</li>
 <li>Read-only entries that can be viewed but not changed.</li>
 <li>Undo and redo in the editor. Unsaved text is kept as a draft.</li>
+<li>A preview of headings, bold, italic, code, lists and quotes. Links show as plain text.</li>
 <li>Several vaults, each with its own password.</li>
 <li>Lock after a set time, or when the screen turns off.</li>
 <li>Export as a plain or encrypted ZIP, a 7-Zip archive (Android 8.0 and later), or an encrypted CryptCage file.</li>

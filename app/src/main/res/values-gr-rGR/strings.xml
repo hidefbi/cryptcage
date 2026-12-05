@@ -189,4 +189,5 @@
     <string name="stats_format">Χαρακτήρες: %1$d · Γραμμές: %2$d</string>
     <string name="action_focus">Λειτουργία εστίασης</string>
     <string name="action_exitFocus">Έξοδος από τη λειτουργία εστίασης</string>
+    <string name="action_preview">Προεπισκόπηση</string>
 </resources>

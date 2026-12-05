@@ -190,4 +190,5 @@
     <string name="stats_format">Caratteri: %1$d · Righe: %2$d</string>
     <string name="action_focus">Modalità focus</string>
     <string name="action_exitFocus">Esci dalla modalità focus</string>
+    <string name="action_preview">Anteprima</string>
 </resources>

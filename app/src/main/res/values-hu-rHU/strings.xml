@@ -189,4 +189,5 @@
     <string name="stats_format">Karakter: %1$d · Sor: %2$d</string>
     <string name="action_focus">Fókusz mód</string>
     <string name="action_exitFocus">Kilépés a fókusz módból</string>
+    <string name="action_preview">Előnézet</string>
 </resources>

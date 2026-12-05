@@ -189,4 +189,5 @@
     <string name="stats_format">Znaků: %1$d · Řádků: %2$d</string>
     <string name="action_focus">Režim soustředění</string>
     <string name="action_exitFocus">Ukončit režim soustředění</string>
+    <string name="action_preview">Náhled</string>
 </resources>

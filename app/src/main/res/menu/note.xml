@@ -35,6 +35,10 @@
         app:showAsAction="never"
         android:title="@string/action_focus"/>
     <item
+        android:id="@+id/action_preview"
+        app:showAsAction="never"
+        android:title="@string/action_preview"/>
+    <item
         android:id="@+id/action_save"
         android:icon="@drawable/icon_save"
         app:showAsAction="always"

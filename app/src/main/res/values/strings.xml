@@ -259,4 +259,5 @@
     <string name="stats_format">Characters: %1$d · Lines: %2$d</string>
     <string name="action_focus">Focus mode</string>
     <string name="action_exitFocus">Exit focus mode</string>
+    <string name="action_preview">Preview</string>
 </resources>
