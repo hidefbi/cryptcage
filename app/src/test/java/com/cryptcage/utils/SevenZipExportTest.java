@@ -48,7 +48,7 @@ public class SevenZipExportTest {
 
     private static Map<String, byte[]> readAll(final File file) throws IOException {
         final Map<String, byte[]> result = new HashMap<>();
-        try (SevenZFile archive = new SevenZFile(file)) {
+        try (SevenZFile archive = new SevenZFile.Builder().setFile(file).get()) {
             SevenZArchiveEntry entry;
             while ((entry = archive.getNextEntry()) != null) {
                 final ByteArrayOutputStream bytes = new ByteArrayOutputStream();

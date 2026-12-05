@@ -44,7 +44,7 @@ public abstract class SecureActivity extends AppCompatActivity {
     /** The palette that was applied when this screen was created. */
     private String paletteAtCreate;
 
-    /** Paints the status bar area in {@link #statusBarColor()}. Added once to the content view. */
+    /** Paints the status bar area in {@link #statusBarColor()}. Added once to the decor view. */
     private View statusScrim;
 
     /** Screens that show note data return true. The database picker returns false. */
@@ -150,19 +150,29 @@ public abstract class SecureActivity extends AppCompatActivity {
         // is the toolbar's colour, so the two look like one piece.
         content.setBackgroundColor(statusBarColor());
         if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
-            final ViewGroup group = (ViewGroup) content;
-            final View root = group.getChildAt(0);
+            final View root = ((ViewGroup) content).getChildAt(0);
             root.setBackgroundColor(themeBackground());
-            if (statusScrim == null) {
-                statusScrim = new View(this);
-            }
-            statusScrim.setBackgroundColor(statusBarColor());
-            if (statusScrim.getParent() != group) {
-                group.addView(statusScrim, new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT, 0));
-            }
-            SystemBars.fit(root, statusScrim);
+            SystemBars.fit(root);
         }
+        paintStatusBarArea();
+    }
+
+    /**
+     * Paints the status bar area on the window's decor view, not inside the content. The decor view
+     * starts at the top of the screen, so the strip is exactly the status bar, whatever padding the
+     * content has. It is added last, so it draws over the content.
+     */
+    private void paintStatusBarArea() {
+        final ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+        if (statusScrim == null) {
+            statusScrim = new View(this);
+        }
+        statusScrim.setBackgroundColor(statusBarColor());
+        if (statusScrim.getParent() != decor) {
+            decor.addView(statusScrim, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, statusBarHeight()));
+        }
+        statusScrim.bringToFront();
     }
 
     private int themeBackground() {
@@ -173,6 +183,12 @@ public abstract class SecureActivity extends AppCompatActivity {
         final TypedValue value = new TypedValue();
         getTheme().resolveAttribute(attr, value, true);
         return value.data;
+    }
+
+    /** The height of the system status bar in pixels, used until the window insets arrive. */
+    private int statusBarHeight() {
+        final int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        return id > 0 ? getResources().getDimensionPixelSize(id) : 0;
     }
 
     /** The drawable that a theme attribute points to, such as a toolbar icon. */
