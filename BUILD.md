@@ -34,9 +34,11 @@ Open a new terminal after you change it.
     git clone https://github.com/hidefbi/cryptcage.git
     cd cryptcage
 
-Gradle finds the SDK from `ANDROID_HOME`. If you prefer, you can write the path to `local.properties` instead. That file is ignored by git.
+Gradle needs the SDK path in `local.properties`, in the project folder. That file is ignored by git. Write it once:
 
-    echo "sdk.dir=$ANDROID_HOME" > local.properties
+    echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
+
+On Linux, use `$HOME/Android/Sdk` instead. Setting `ANDROID_HOME` also works, but only in terminals opened after you set it, so the file is the safer choice.
 
 ## Build and test
 
@@ -98,7 +100,7 @@ The file is then app/build/outputs/apk/release/app-release-unsigned.apk. Sign it
 ## Troubleshooting
 
 - `Permission denied` when running `./gradlew`: run `chmod +x gradlew` once.
-- `SDK location not found`: set `ANDROID_HOME`, or write `sdk.dir=...` to `local.properties`.
+- `SDK location not found`: the `local.properties` file is missing or has the wrong path. Write it as shown in "Get the source".
 - `Failed to find target with hash string 'android-36'`: install the platform with `sdkmanager "platforms;android-36"`.
 - `Unsupported class file major version` or `invalid source release: 17`: your `java -version` is not JDK 17.
 - `Could not resolve` or `Could not GET`: the build cannot reach the internet. Check the network or your proxy and try again.
