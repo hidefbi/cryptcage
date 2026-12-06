@@ -1,5 +1,5 @@
 Unreleased
-* The title sits in a small card, and the tags are in their own row with a plus button. The status bar matches the editor background.
+* The title sits in a small card, and the tags sit in a small box with the plus button on the right. The status bar matches the editor background.
 * The note editor has a bottom bar with the counts and an Edit / Preview switch. Preview is no longer in the menu.
 * The note body fills the screen down to the bottom bar. The title and tags sit in one card.
 * The note list header reaches up under the status bar, so the clock and the icons sit on its colour.

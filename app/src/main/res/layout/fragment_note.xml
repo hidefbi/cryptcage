@@ -134,22 +134,48 @@
                     android:layout_marginTop="8dp"
                     android:orientation="vertical">
 
-                    <HorizontalScrollView
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:clipToPadding="false"
-                        android:paddingStart="4dp"
+                        android:background="@drawable/bg_tag_box"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="8dp"
                         android:paddingTop="4dp"
-                        android:paddingBottom="4dp"
-                        android:scrollbars="none">
+                        android:paddingEnd="4dp"
+                        android:paddingBottom="4dp">
 
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/tag_chips"
-                            android:layout_width="wrap_content"
+                        <HorizontalScrollView
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            app:chipSpacingHorizontal="6dp"
-                            app:singleLine="true" />
-                    </HorizontalScrollView>
+                            android:layout_weight="1"
+                            android:scrollbars="none">
+
+                            <LinearLayout
+                                android:id="@+id/tag_chips"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal" />
+                        </HorizontalScrollView>
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="?attr/colorOutlineVariant" />
+
+                        <ImageButton
+                            android:id="@+id/tag_add"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_tag_add"
+                            android:contentDescription="@string/action_addTag"
+                            android:tint="?attr/colorOnPrimary"
+                            android:scaleType="center"
+                            android:src="@drawable/icon_add" />
+                    </LinearLayout>
 
                     <androidx.appcompat.widget.AppCompatAutoCompleteTextView
                         android:id="@+id/field_tag_input"

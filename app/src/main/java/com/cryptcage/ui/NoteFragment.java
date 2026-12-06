@@ -7,10 +7,7 @@
 package com.cryptcage.ui;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
-import android.graphics.drawable.GradientDrawable;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.ImageView;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -34,6 +31,7 @@ import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.MultiAutoCompleteTextView;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -58,7 +56,6 @@ import com.cryptcage.R;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -173,7 +170,7 @@ public class NoteFragment extends Fragment {
     private TextInputEditText titleField;
     private MultiAutoCompleteTextView tagsField;
     /** Shows the tags in tagsField as chips. Each chip's close icon removes its tag. */
-    private ChipGroup tagChips;
+    private LinearLayout tagChips;
     /** Where a new tag is typed. A comma, Done or losing focus turns the text into a tag. */
     private AutoCompleteTextView tagInput;
     private TextInputEditText bodyField;
@@ -209,6 +206,7 @@ public class NoteFragment extends Fragment {
         titleField = view.findViewById(R.id.field_title);
         tagsField = view.findViewById(R.id.field_tags);
         tagChips = view.findViewById(R.id.tag_chips);
+        view.findViewById(R.id.tag_add).setOnClickListener(v -> showTagInput());
         tagInput = view.findViewById(R.id.field_tag_input);
         bodyField = view.findViewById(R.id.field_body);
         bodyGutter = view.findViewById(R.id.body_gutter);
@@ -871,24 +869,13 @@ public class NoteFragment extends Fragment {
             chip.setCloseIconContentDescription(getString(R.string.action_delete));
             chip.setOnCloseIconClickListener(
                     view -> tagsField.setText(TagText.removeTag(tagsField.getText().toString(), tag)));
-            tagChips.addView(chip);
+            final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.setMarginEnd(Math.round(6 * getResources().getDisplayMetrics().density));
+            tagChips.addView(chip, params);
         }
-        final float density = getResources().getDisplayMetrics().density;
-        final GradientDrawable bg = new GradientDrawable();
-        bg.setColor(themeColorOf(com.google.android.material.R.attr.colorPrimary));
-        bg.setCornerRadius(10 * density);
-        final ImageButton add = new ImageButton(requireContext());
-        add.setBackground(bg);
-        add.setImageResource(R.drawable.icon_add);
-        add.setImageTintList(ColorStateList.valueOf(themeColorOf(com.google.android.material.R.attr.colorOnPrimary)));
-        add.setScaleType(ImageView.ScaleType.CENTER);
-        add.setContentDescription(getString(R.string.action_addTag));
-        add.setOnClickListener(view -> showTagInput());
-        final int size = Math.round(32 * density);
-        tagChips.addView(add, size, size);
     }
 
-    /** Shows the tag box and the keyboard. The plus button in the chip row calls this. */
     private void showTagInput() {
         tagInput.setVisibility(View.VISIBLE);
         tagInput.post(() -> {
@@ -899,12 +886,6 @@ public class NoteFragment extends Fragment {
                 imm.showSoftInput(tagInput, InputMethodManager.SHOW_IMPLICIT);
             }
         });
-    }
-
-    private int themeColorOf(final int attr) {
-        final android.util.TypedValue value = new android.util.TypedValue();
-        requireContext().getTheme().resolveAttribute(attr, value, true);
-        return value.data;
     }
 
     private void commitTagsWithSeparator() {
