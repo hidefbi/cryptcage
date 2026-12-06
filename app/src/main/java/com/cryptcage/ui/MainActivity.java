@@ -263,6 +263,12 @@ public class MainActivity extends SecureActivity
         updateToolbarMenu();
     }
 
+    /** The note list header reaches up under the status bar. */
+    @Override
+    protected View headerUnderStatusBar() {
+        return findViewById(R.id.header);
+    }
+
     /** The header of the note list uses the primary container colour, so the status bar matches it. */
     @Override
     protected int statusBarColor() {

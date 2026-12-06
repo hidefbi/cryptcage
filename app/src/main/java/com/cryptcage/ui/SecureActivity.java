@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.KeyEvent;
@@ -97,6 +98,14 @@ public abstract class SecureActivity extends AppCompatActivity {
     }
 
     /**
+     * A header that should reach up under the status bar, or null. Its top padding is set to the
+     * status bar height, so its colour fills that area and the icons sit on it.
+     */
+    protected View headerUnderStatusBar() {
+        return null;
+    }
+
+    /**
      * The colour of the status bar area. It is the top colour of the screen, so the bar and the
      * screen below it look like one piece. Screens with a coloured header override this.
      */
@@ -107,16 +116,24 @@ public abstract class SecureActivity extends AppCompatActivity {
     }
 
     /**
-     * The window is drawn behind the system bars, and {@link SystemBars} pads the content so
-     * nothing sits under them. The status area is painted with {@link #statusBarColor()}, which
-     * Android 15 and later would otherwise leave to the system. The status icons are dark on a
-     * light colour and light on a dark one.
+     * Sets the status bar colour before Android 15, where the window colour still works. From
+     * Android 15 on the colour is painted by {@link #paintStatusBarArea()} instead. The status
+     * icons are dark on a light colour and light on a dark one.
      */
     private void applySystemBars() {
         final Window window = getWindow();
         final int color = statusBarColor();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            setWindowStatusBarColor(window, color);
+        }
         new WindowInsetsControllerCompat(window, window.getDecorView())
                 .setAppearanceLightStatusBars(ColorUtils.calculateLuminance(color) > 0.5);
+    }
+
+    /** Deprecated from Android 15, where it is ignored. Only called before that. */
+    @SuppressWarnings("deprecation")
+    private static void setWindowStatusBarColor(final Window window, final int color) {
+        window.setStatusBarColor(color);
     }
 
     @Override
@@ -129,6 +146,9 @@ public abstract class SecureActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (statusScrim != null) {
+            statusScrim.requestLayout();
+        }
         applyScreenshotPolicy(this);
         ClipboardTimer.setForeground(true);
         IdleLock.resume(this);
@@ -152,9 +172,11 @@ public abstract class SecureActivity extends AppCompatActivity {
         if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
             final View root = ((ViewGroup) content).getChildAt(0);
             root.setBackgroundColor(themeBackground());
-            SystemBars.fit(root);
+            SystemBars.fit(root, headerUnderStatusBar());
         }
-        paintStatusBarArea();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            paintStatusBarArea();
+        }
     }
 
     /**

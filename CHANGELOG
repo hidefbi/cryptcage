@@ -1,4 +1,6 @@
 Unreleased
+* The note list header reaches up under the status bar, so the clock and the icons sit on its colour.
+* The status bar colour is set on the window before Android 15, and painted over the bar from Android 15 on. Notches and cutouts are padded too.
 * The status bar takes the colour at the top of each screen, so it matches the header of the note list and the palette in use.
 * The tags of a note are chips that can be removed. Type a comma or press Done to add a tag.
 * The note body sits in one rounded panel, with the line numbers inside it, on the same left edge as the title.
