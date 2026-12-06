@@ -1,4 +1,7 @@
 Unreleased
+* The title sits in a small card, and the tags are in their own row with a plus button. The status bar matches the editor background.
+* The note editor has a bottom bar with the counts and an Edit / Preview switch. Preview is no longer in the menu.
+* The note body fills the screen down to the bottom bar. The title and tags sit in one card.
 * The note list header reaches up under the status bar, so the clock and the icons sit on its colour.
 * The status bar colour is set on the window before Android 15, and painted over the bar from Android 15 on. Notches and cutouts are padded too.
 * The status bar takes the colour at the top of each screen, so it matches the header of the note list and the palette in use.

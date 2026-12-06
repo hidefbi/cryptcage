@@ -15,6 +15,7 @@
     <string name="hint_field_tags">टैग1, टैग2, टैग3&#8230;</string>
     <string name="action_save">सेव</string>
     <string name="action_edit">संपादित करें</string>
+    <string name="action_addTag">टैग जोड़ें</string>
     <string name="action_delete">मिटाएं</string>
     <string name="toast_success_newNote">सफलतापूर्वक बनाये गए</string>
     <string name="toast_fatalError">घातक त्रुटि!</string>

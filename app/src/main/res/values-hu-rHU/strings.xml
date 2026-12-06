@@ -15,6 +15,7 @@
     <string name="hint_field_tags">Címke1, Címke2, Címke3&#8230;</string>
     <string name="action_save">Mentés</string>
     <string name="action_edit">Szerkesztés</string>
+    <string name="action_addTag">Címke hozzáadása</string>
     <string name="action_delete">Törlés</string>
     <string name="toast_success_newNote">Sikeresen létrehozva</string>
     <string name="toast_fatalError">FATÁLIS HIBA!</string>

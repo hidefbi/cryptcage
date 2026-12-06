@@ -15,6 +15,7 @@
     <string name="hint_field_tags">Žymą1, Žyma2, Žyma3&#8230;</string>
     <string name="action_save">Išsaugoti</string>
     <string name="action_edit">Pataisyti</string>
+    <string name="action_addTag">Pridėti žymę</string>
     <string name="action_delete">Ištrinti</string>
     <string name="toast_success_newNote">Sekmingai sukurta</string>
     <string name="toast_fatalError">MIRTINA KLAIDA !</string>

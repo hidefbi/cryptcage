@@ -15,6 +15,7 @@
     <string name="hint_field_tags">Eticheta1, Eticheta2, Eticheta3&#8230;</string>
     <string name="action_save">Salveaza</string>
     <string name="action_edit">Editeaza</string>
+    <string name="action_addTag">Adaugă etichetă</string>
     <string name="action_delete">Sterge</string>
     <string name="toast_success_newNote">Creat cu success</string>
     <string name="toast_fatalError">FATAL ERROR!</string>

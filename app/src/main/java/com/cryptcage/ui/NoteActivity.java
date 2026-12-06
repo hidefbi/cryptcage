@@ -53,6 +53,12 @@ public class NoteActivity extends SecureActivity implements NoteFragment.Listene
         redirectIfLocked();
     }
 
+    /** The note screen has no coloured header, so the status bar takes the page colour. */
+    @Override
+    protected boolean statusBarFollowsBackground() {
+        return true;
+    }
+
     @Override
     public void onNoteChanged(final long noteId) {
         // The list refreshes when this screen closes, so nothing to do here.

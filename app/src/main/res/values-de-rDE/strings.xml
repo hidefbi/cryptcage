@@ -15,6 +15,7 @@
     <string name="hint_field_tags">Tag1, Tag2, Tag3&#8230;</string>
     <string name="action_save">Speichern</string>
     <string name="action_edit">Editieren</string>
+    <string name="action_addTag">Tag hinzufügen</string>
     <string name="action_delete">Löschen</string>
     <string name="toast_success_newNote">Erfolgreich erstellt!</string>
     <string name="toast_fatalError">FATALER Fehler!</string>

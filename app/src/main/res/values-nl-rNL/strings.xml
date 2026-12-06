@@ -15,6 +15,7 @@
     <string name="hint_field_tags">Tag1, Tag2, Tag3&#8230;</string>
     <string name="action_save">Opslaan</string>
     <string name="action_edit">Aanpassen</string>
+    <string name="action_addTag">Tag toevoegen</string>
     <string name="action_delete">Verwijderen</string>
     <string name="toast_success_newNote">Succesvol aangemaakt</string>
     <string name="toast_fatalError">FATALE ERROR!</string>

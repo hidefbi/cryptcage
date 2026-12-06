@@ -12,6 +12,7 @@
     <string name="action_starred">Starred</string>
     <string name="action_share">Share</string>
     <string name="action_edit">Edit</string>
+    <string name="action_addTag">Add tag</string>
     <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>
     <string name="share_chooser">Share note</string>

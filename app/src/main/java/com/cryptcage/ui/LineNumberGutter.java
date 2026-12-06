@@ -37,7 +37,7 @@ public class LineNumberGutter extends View {
         paint.setTextAlign(Paint.Align.RIGHT);
         final TypedValue color = new TypedValue();
         context.getTheme().resolveAttribute(
-                com.google.android.material.R.attr.colorOnSurfaceVariant, color, true);
+                com.google.android.material.R.attr.colorOutline, color, true);
         paint.setColor(color.data);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
@@ -45,7 +45,7 @@ public class LineNumberGutter extends View {
     /** The field whose lines are numbered. Call once, before the field is shown. */
     public void setSource(final EditText field) {
         source = field;
-        paint.setTextSize(field.getTextSize() * 0.8f);
+        paint.setTextSize(field.getTextSize() * 0.7f);
         paint.setTypeface(field.getTypeface());
         field.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
                 invalidate());

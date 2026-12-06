@@ -6,6 +6,11 @@
  */
 package com.cryptcage.ui;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.ImageView;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -30,6 +35,7 @@ import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.MultiAutoCompleteTextView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -50,6 +56,7 @@ import com.cryptcage.utils.VaultException;
 import com.cryptcage.utils.VaultSession;
 import com.cryptcage.R;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
@@ -134,6 +141,9 @@ public class NoteFragment extends Fragment {
     private boolean previewing;
     private View bodyRow;
     private TextView previewView;
+    /** The counts and the Edit / Preview switch, shown while editing and not in focus mode. */
+    private View bottomBar;
+    private MaterialButtonToggleGroup viewToggle;
     private final Runnable refreshStats = this::updateStats;
 
     /** What is read from the vault for one note. It is built on the worker thread. */
@@ -208,6 +218,16 @@ public class NoteFragment extends Fragment {
         bodyRow = view.findViewById(R.id.body_row);
         bodyRow.setBackground(bodyPanelBackground(requireContext()));
         previewView = view.findViewById(R.id.note_preview);
+        bottomBar = view.findViewById(R.id.bottom_bar);
+        viewToggle = view.findViewById(R.id.view_toggle);
+        viewToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                setPreview(checkedId == R.id.view_preview);
+            }
+        });
+        editGroup.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitBodyToScreen());
+        bodyRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitBodyToScreen());
+        previewView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitBodyToScreen());
         final ImageButton exitFocus = view.findViewById(R.id.focus_exit);
         exitFocus.setImageDrawable(SecureActivity.themeDrawable(requireContext(),
                 androidx.appcompat.R.attr.actionModeCloseDrawable));
@@ -229,11 +249,15 @@ public class NoteFragment extends Fragment {
         tagInput.addTextChangedListener(afterEdit(this::commitTagsWithSeparator));
         tagInput.setOnEditorActionListener((field, actionId, event) -> {
             commitTagInput();
+            tagInput.setVisibility(View.GONE);
             return true;
         });
         tagInput.setOnFocusChangeListener((field, hasFocus) -> {
             if (!hasFocus) {
                 commitTagInput();
+                if (tagInput.length() == 0) {
+                    tagInput.setVisibility(View.GONE);
+                }
             }
         });
 
@@ -462,7 +486,7 @@ public class NoteFragment extends Fragment {
         editStart = currentTexts();
         beforeUndoAll = null;
         resetHistories();
-        titleLayout.setHint(getString(fileMode ? R.string.file_hint_name : R.string.hint_field_title));
+        titleField.setHint(getString(fileMode ? R.string.file_hint_name : R.string.hint_field_title));
         tagsLayout.setVisibility(fileMode ? View.GONE : View.VISIBLE);
         readGroup.setVisibility(View.GONE);
         editGroup.setVisibility(View.VISIBLE);
@@ -486,6 +510,7 @@ public class NoteFragment extends Fragment {
             toolbar.setNavigationContentDescription(null);
         }
 
+        toolbar.setTitle(editing ? getString(R.string.action_edit) : "");
         final Menu menu = toolbar.getMenu();
         menu.findItem(R.id.action_starred)
                 .setVisible(!editing && !fileMode && !readOnly)
@@ -501,8 +526,6 @@ public class NoteFragment extends Fragment {
         menu.findItem(R.id.action_undoAll).setVisible(editing);
         menu.findItem(R.id.action_redoAll).setVisible(editing);
         menu.findItem(R.id.action_focus).setVisible(editing);
-        menu.findItem(R.id.action_preview).setVisible(editing)
-                .setTitle(previewing ? R.string.action_edit : R.string.action_preview);
         updateUndoItems();
         applyFocusMode();
         applyPreview();
@@ -530,8 +553,6 @@ public class NoteFragment extends Fragment {
             redoAll();
         } else if (id == R.id.action_focus) {
             setFocusMode(true);
-        } else if (id == R.id.action_preview) {
-            setPreview(!previewing);
         } else if (id == R.id.action_edit) {
             enterEdit();
         } else if (id == R.id.action_save) {
@@ -761,6 +782,29 @@ public class NoteFragment extends Fragment {
         bodyRow.setVisibility(show ? View.GONE : View.VISIBLE);
         statsView.setVisibility(show ? View.GONE : View.VISIBLE);
         previewView.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (viewToggle != null) {
+            final int wanted = show ? R.id.view_preview : R.id.view_edit;
+            if (viewToggle.getCheckedButtonId() != wanted) {
+                viewToggle.check(wanted);
+            }
+        }
+    }
+
+    /** Stretches the visible body, or the preview, down to the bottom bar. */
+    private void fitBodyToScreen() {
+        if (!(editGroup instanceof ScrollView) || editGroup.getHeight() == 0
+                || ((ScrollView) editGroup).getChildCount() == 0) {
+            return;
+        }
+        final View shown = previewView.getVisibility() == View.VISIBLE ? previewView : bodyRow;
+        if (shown.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        final View column = ((ScrollView) editGroup).getChildAt(0);
+        final int wanted = Math.max(0, editGroup.getHeight() - shown.getTop() - column.getPaddingBottom());
+        if (shown.getMinimumHeight() != wanted) {
+            shown.setMinimumHeight(wanted);
+        }
     }
 
     private void setFocusMode(final boolean on) {
@@ -780,6 +824,9 @@ public class NoteFragment extends Fragment {
         toolbar.setVisibility(focus ? View.GONE : View.VISIBLE);
         focusBar.setVisibility(focus ? View.VISIBLE : View.GONE);
         tagsLayout.setVisibility(focus || fileMode ? View.GONE : View.VISIBLE);
+        if (bottomBar != null) {
+            bottomBar.setVisibility(editing && !focus ? View.VISIBLE : View.GONE);
+        }
     }
 
     /** Typing: the counts wait a moment, so long notes do not recount on every key. */
@@ -826,6 +873,38 @@ public class NoteFragment extends Fragment {
                     view -> tagsField.setText(TagText.removeTag(tagsField.getText().toString(), tag)));
             tagChips.addView(chip);
         }
+        final float density = getResources().getDisplayMetrics().density;
+        final GradientDrawable bg = new GradientDrawable();
+        bg.setColor(themeColorOf(com.google.android.material.R.attr.colorPrimary));
+        bg.setCornerRadius(10 * density);
+        final ImageButton add = new ImageButton(requireContext());
+        add.setBackground(bg);
+        add.setImageResource(R.drawable.icon_add);
+        add.setImageTintList(ColorStateList.valueOf(themeColorOf(com.google.android.material.R.attr.colorOnPrimary)));
+        add.setScaleType(ImageView.ScaleType.CENTER);
+        add.setContentDescription(getString(R.string.action_addTag));
+        add.setOnClickListener(view -> showTagInput());
+        final int size = Math.round(32 * density);
+        tagChips.addView(add, size, size);
+    }
+
+    /** Shows the tag box and the keyboard. The plus button in the chip row calls this. */
+    private void showTagInput() {
+        tagInput.setVisibility(View.VISIBLE);
+        tagInput.post(() -> {
+            tagInput.requestFocus();
+            final InputMethodManager imm =
+                    (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(tagInput, InputMethodManager.SHOW_IMPLICIT);
+            }
+        });
+    }
+
+    private int themeColorOf(final int attr) {
+        final android.util.TypedValue value = new android.util.TypedValue();
+        requireContext().getTheme().resolveAttribute(attr, value, true);
+        return value.data;
     }
 
     private void commitTagsWithSeparator() {

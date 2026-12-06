@@ -15,6 +15,7 @@
     <string name="hint_field_tags">タグ1, タグ2, タグ3&#8230;</string>
     <string name="action_save">保存</string>
     <string name="action_edit">編集</string>
+    <string name="action_addTag">タグを追加</string>
     <string name="action_delete">削除</string>
     <string name="toast_success_newNote">作成しました</string>
     <string name="toast_fatalError">致命的なエラー!</string>

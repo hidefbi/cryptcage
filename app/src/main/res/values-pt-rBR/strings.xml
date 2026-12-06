@@ -15,6 +15,7 @@
     <string name="hint_field_tags">Marcador1, Marcador2, Marcador3&#8230;</string>
     <string name="action_save">Salvar</string>
     <string name="action_edit">Editar</string>
+    <string name="action_addTag">Adicionar tag</string>
     <string name="action_delete">Apagar</string>
     <string name="toast_success_newNote">Nota Criada Com Sucesso</string>
     <string name="toast_fatalError">ERRO FATAL!</string>

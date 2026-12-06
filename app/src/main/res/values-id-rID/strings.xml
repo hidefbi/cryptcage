@@ -15,6 +15,7 @@
     <string name="hint_field_tags">Tag1, Tag2, Tag3&#8230;</string>
     <string name="action_save">Simpan</string>
     <string name="action_edit">Ubah</string>
+    <string name="action_addTag">Tambah tag</string>
     <string name="action_delete">Hapus</string>
     <string name="toast_success_newNote">Berhasil dibuat</string>
     <string name="toast_fatalError">KESALAHAN FATAL!</string>

@@ -15,6 +15,7 @@
     <string name="hint_field_tags">Тег1, Тег2, Тег3&#8230;</string>
     <string name="action_save">Сохранить</string>
     <string name="action_edit">Редактировать</string>
+    <string name="action_addTag">Добавить тег</string>
     <string name="action_delete">Удалить</string>
     <string name="toast_success_newNote">Успешно создан</string>
     <string name="toast_fatalError">КРИТИСЕСКАЯ ОШИБКА!</string>

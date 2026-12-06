@@ -15,6 +15,7 @@
     <string name="hint_field_tags">Tunniste1, Tunniste2, Tunniste3&#8230;</string>
     <string name="action_save">Tallenna</string>
     <string name="action_edit">Muokkaa</string>
+    <string name="action_addTag">Lisää tunniste</string>
     <string name="action_delete">Poista</string>
     <string name="toast_success_newNote">Luonti onnistui</string>
     <string name="toast_fatalError">FATAALI VIRHE!</string>
