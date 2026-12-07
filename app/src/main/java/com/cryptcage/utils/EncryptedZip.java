@@ -24,18 +24,6 @@ import net.lingala.zip4j.model.ZipParameters;
 import net.lingala.zip4j.model.enums.AesKeyStrength;
 import net.lingala.zip4j.model.enums.EncryptionMethod;
 
-/**
- * Writes a password-protected ZIP (WinZip AE-2, AES-256).
- *
- * The entries are named item-0001, item-0002 and so on, so the file names of the notes and files
- * are not visible from the archive. The real names are in the manifest, and the manifest is
- * encrypted with the rest. This format derives its key with a fixed, low number of rounds, so a
- * short password is much easier to guess here than in a vault file. Use a long one.
- *
- * After writing, the archive is opened again with the same password and every entry is read back
- * and compared with the bytes that were written. If anything is missing, extra, not encrypted, or
- * different, the file is deleted and an error is thrown.
- */
 public final class EncryptedZip {
 
     private EncryptedZip() {

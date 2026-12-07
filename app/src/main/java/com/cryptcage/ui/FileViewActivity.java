@@ -24,10 +24,6 @@ import com.cryptcage.app.App;
 import com.cryptcage.utils.VaultException;
 import com.cryptcage.R;
 
-/**
- * Shows a stored PDF one page at a time. Pages are rendered inside the app,
- * so the FLAG_SECURE protection applies and no external viewer is involved.
- */
 public class FileViewActivity extends SecureActivity {
 
     private PdfRenderer renderer;
@@ -38,7 +34,6 @@ public class FileViewActivity extends SecureActivity {
     private Button nextButton;
     private Bitmap shown;
     private int pageIndex;
-    /** Largest page kept in memory, in pixels (about 32 MB in ARGB_8888). Bigger pages are drawn smaller. */
     private static final long MAX_PAGE_PIXELS = 8_000_000L;
 
     @Override
@@ -103,10 +98,6 @@ public class FileViewActivity extends SecureActivity {
         }
     }
 
-    /**
-     * Writes the PDF to a file in the app cache, one block at a time, so the whole file is never
-     * held in memory. Null when the note is missing or the copy fails.
-     */
     private File copyPdf(final long id) {
         final App.Session session = App.session();
         if (session == null) {
@@ -128,10 +119,6 @@ public class FileViewActivity extends SecureActivity {
         }
     }
 
-    /**
-     * PdfRenderer needs a seekable file. The file is removed as soon as it is open: the open
-     * descriptor keeps the data, so nothing is left in the cache.
-     */
     private boolean openRenderer(final File file) {
         try {
             descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
@@ -167,10 +154,6 @@ public class FileViewActivity extends SecureActivity {
         nextButton.setEnabled(index < count - 1);
     }
 
-    /**
-     * Renders a page at screen width, scaled down when it is very tall or wide. The caller owns
-     * the bitmap and recycles it.
-     */
     private Bitmap renderPage(final int index) {
         final PdfRenderer.Page page = renderer.openPage(index);
         try {

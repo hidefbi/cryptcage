@@ -27,17 +27,11 @@ import com.cryptcage.utils.StringMethods;
 import com.cryptcage.utils.VaultException;
 import com.cryptcage.utils.VaultSession;
 
-/**
- * Changes the master password of the open database. Shared by the note list and the settings.
- * The current password is checked first, so the new one is only asked for by someone who knows
- * the old one.
- */
 final class PasswordChange {
 
     private PasswordChange() {
     }
 
-    /** The name the vault is listed under, which is also the name the PIN and biometric stores use. */
     static String vaultName(final File file) {
         final String name = file.getName();
         return name.endsWith(StringMethods.EXTENSION)
@@ -45,10 +39,6 @@ final class PasswordChange {
                 : name;
     }
 
-    /**
-     * Opens the vault with the current password on a worker thread. onMatch runs on the UI thread
-     * when the password is right. The array is cleared in every case.
-     */
     static void verifyCurrent(final Activity activity, final File file, final char[] current,
                               final Runnable onMatch) {
         final Context app = activity.getApplicationContext();
@@ -96,11 +86,6 @@ final class PasswordChange {
         }
     }
 
-    /**
-     * The password array is cleared once the change has finished or could not start. After a
-     * change, the PIN and biometric copies of this database are removed, because they still hold
-     * the old password.
-     */
     static void apply(final Context context, final char[] password) {
         final App.Session current = App.session();
         if (current == null) {

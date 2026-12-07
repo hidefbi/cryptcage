@@ -20,10 +20,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.cryptcage.R;
 
-/**
- * Draws a rounded card behind the rows of each preference group, with thin dividers
- * between the rows. The category titles stay outside the cards.
- */
 final class CardGroupDecoration extends RecyclerView.ItemDecoration {
 
     private static final Comparator<View> TOP_FIRST = (a, b) -> Integer.compare(a.getTop(), b.getTop());
@@ -70,7 +66,6 @@ final class CardGroupDecoration extends RecyclerView.ItemDecoration {
         drawGroup(canvas);
     }
 
-    /** Draws the card for the rows collected so far, then clears them. */
     private void drawGroup(final Canvas canvas) {
         if (rows.isEmpty()) {
             return;

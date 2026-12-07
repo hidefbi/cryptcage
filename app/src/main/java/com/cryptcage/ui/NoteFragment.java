@@ -59,23 +59,15 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-/**
- * One note, or one stored file, read and edited in place. The same screen serves the list's
- * detail pane on wide displays and NoteActivity on phones.
- * A stored text file shows its name and text, and PDF files are opened by the caller instead.
- */
 public class NoteFragment extends Fragment {
 
-    /** Told when the note changes or goes away, so the host can refresh or close the screen. */
     public interface Listener {
         void onNoteChanged(long noteId);
 
-        /** A save finished. A phone screen for one note closes here and returns to the list. */
         void onNoteSaved(long noteId);
 
         void onNoteRemoved();
 
-        /** Export runs in the host, which registers its file picker before the screen starts. */
         void onExportNote(long noteId);
     }
 
@@ -93,57 +85,41 @@ public class NoteFragment extends Fragment {
     private boolean canEdit;
     private boolean canView;
     private boolean starred;
-    /** A read-only note cannot be edited, starred or deleted. */
     private boolean readOnly;
     private byte[] originalData;
     private String originalTitle = "";
     private String originalTags = "";
     private String originalBody = "";
-    /** True once the note has been shown, so returning to the screen re-reads it. */
     private boolean loaded;
-    /** True while a read runs on the worker thread. */
     private boolean loading;
-    /** Saved state to restore once the note is read, when an edit was in progress. */
     private Bundle pendingRestore;
 
     private static final int FIELD_TITLE = 0;
     private static final int FIELD_TAGS = 1;
     private static final int FIELD_BODY = 2;
-    /** Typing stops for this long before the draft is written. Locking writes it at once. */
     private static final long DRAFT_DELAY_MS = 500;
-    /** Typing pauses this long before the counts and line numbers are updated. */
     private static final long STATS_DELAY_MS = 150;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable autosave = this::saveDraftNow;
-    /** Run by App.lock before the vault closes, so the latest text is kept as a draft. */
     private final Runnable flushDraft = this::saveDraftNow;
-    /** Set after a draft could not be written, until one can. Keeps the warning to once. */
     private boolean draftWarned;
-    /** Undo history of each field. Undo works on the field that was changed last. */
     private TextHistory[] histories;
     private int lastField = FIELD_BODY;
-    /** True while the screen sets the text itself, so that is not recorded as an edit. */
     private boolean replaying;
-    /** Title, tags and body as they were when editing started. Undo all goes back to them. */
     private String[] editStart;
-    /** The text from before the last undo all. Redo all uses it. Cleared when the user types. */
     private String[] beforeUndoAll;
     private LineNumberGutter bodyGutter;
     private TextView statsView;
-    /** Focus mode hides the toolbar and the tags while editing. Only the title and the text stay. */
     private boolean focusMode;
     private View focusBar;
-    /** Preview of the body as Markdown. Shown in place of the body field, and never saved. */
     private boolean previewing;
     private View bodyRow;
     private TextView previewView;
-    /** The counts and the Edit / Preview switch, shown while editing and not in focus mode. */
     private View bottomBar;
     private MaterialButtonToggleGroup viewToggle;
     private final Runnable refreshStats = this::updateStats;
 
-    /** What is read from the vault for one note. It is built on the worker thread. */
     private static final class Loaded {
         boolean fileMode;
         boolean canEdit;
@@ -169,13 +145,10 @@ public class NoteFragment extends Fragment {
     private View tagsLayout;
     private TextInputEditText titleField;
     private MultiAutoCompleteTextView tagsField;
-    /** Shows the tags in tagsField as chips. Each chip's close icon removes its tag. */
     private LinearLayout tagChips;
-    /** Where a new tag is typed. A comma, Done or losing focus turns the text into a tag. */
     private AutoCompleteTextView tagInput;
     private TextInputEditText bodyField;
 
-    /** A fragment for the note with this id. A negative id starts a new note in edit mode. */
     public static NoteFragment newInstance(final long noteId, final boolean twoPane) {
         final NoteFragment fragment = new NoteFragment();
         final Bundle args = new Bundle();
@@ -292,7 +265,6 @@ public class NoteFragment extends Fragment {
         load();
     }
 
-    /** Reads the note on the worker thread, then shows it on the UI thread. */
     private void load() {
         if (loading) {
             return;
@@ -315,14 +287,12 @@ public class NoteFragment extends Fragment {
         });
     }
 
-    /** Shows a spinner in place of the note until the first read is done. */
     private void showLoading() {
         loadingView.setVisibility(View.VISIBLE);
         readGroup.setVisibility(View.GONE);
         editGroup.setVisibility(View.GONE);
     }
 
-    /** Shows what {@link #readNote} read. If an edit was being restored, the screen goes back into it. */
     private void apply(final Loaded in) {
         loadingView.setVisibility(View.GONE);
         loaded = true;
@@ -347,7 +317,6 @@ public class NoteFragment extends Fragment {
         }
     }
 
-    /** For a new note only the list of known tags is needed. */
     private void loadTags() {
         Tasks.io(() -> {
             final App.Session session = App.session();
@@ -379,7 +348,6 @@ public class NoteFragment extends Fragment {
         }
     }
 
-    /** Leaves edit mode if it is on. Returns true when the back press was used here. */
     public boolean handleBack() {
         if (!editing) {
             return false;
@@ -392,7 +360,6 @@ public class NoteFragment extends Fragment {
         return (Listener) requireActivity();
     }
 
-    /** Reports a removed note after the current fragment transaction, never inside it. */
     private void removedLater() {
         final View view = getView();
         if (view != null) {
@@ -404,10 +371,6 @@ public class NoteFragment extends Fragment {
         }
     }
 
-    /**
-     * Reads the stored note or file. Runs on the worker thread, never on the UI thread.
-     * Returns null if the note no longer exists.
-     */
     private static Loaded readNote(final long id) {
         final App.Session session = App.session();
         if (session == null) {
@@ -494,7 +457,6 @@ public class NoteFragment extends Fragment {
         offerDraft();
     }
 
-    /** Navigation icon: a close icon while editing, back on a phone, none in the two-pane layout. */
     private void updateToolbar() {
         if (editing) {
             toolbar.setNavigationIcon(SecureActivity.themeDrawable(requireContext(),
@@ -640,10 +602,6 @@ public class NoteFragment extends Fragment {
         finishSaved(id);
     }
 
-    /**
-     * Saves a stored text file. The name keeps the original extension.
-     * If the text was not touched, the original bytes are written back unchanged.
-     */
     private void saveFile(final App.Session session, final String title, final String body) {
         final String name = FileTypes.cleanFileName(withOriginalExtension(title, originalTitle));
         if (name == null) {
@@ -727,7 +685,6 @@ public class NoteFragment extends Fragment {
         startActivity(Intent.createChooser(send, getString(R.string.share_chooser)));
     }
 
-    /** The typed name with the original extension, so that renaming never changes the file type. */
     private static String withOriginalExtension(final String title, final String original) {
         final String typed = title.trim();
         final String stem = FileTypes.kindOf(typed) == null ? typed : typed.substring(0, typed.lastIndexOf('.'));
@@ -759,7 +716,6 @@ public class NoteFragment extends Fragment {
         super.onDestroyView();
     }
 
-    /** Shows the body as Markdown, or back as editable text. The preview is never saved. */
     private void setPreview(final boolean on) {
         previewing = on && editing;
         if (previewing) {
@@ -768,7 +724,6 @@ public class NoteFragment extends Fragment {
         updateToolbar();
     }
 
-    /** Swaps the body and the counts for the preview. Outside editing, the preview always ends. */
     private void applyPreview() {
         if (bodyRow == null || previewView == null) {
             return;
@@ -788,7 +743,6 @@ public class NoteFragment extends Fragment {
         }
     }
 
-    /** Stretches the visible body, or the preview, down to the bottom bar. */
     private void fitBodyToScreen() {
         if (!(editGroup instanceof ScrollView) || editGroup.getHeight() == 0
                 || ((ScrollView) editGroup).getChildCount() == 0) {
@@ -810,7 +764,6 @@ public class NoteFragment extends Fragment {
         applyFocusMode();
     }
 
-    /** Hides the toolbar and the tags in focus mode. Outside editing, focus mode always ends. */
     private void applyFocusMode() {
         if (toolbar == null || focusBar == null) {
             return;
@@ -827,13 +780,11 @@ public class NoteFragment extends Fragment {
         }
     }
 
-    /** Typing: the counts wait a moment, so long notes do not recount on every key. */
     private void scheduleStats() {
         handler.removeCallbacks(refreshStats);
         handler.postDelayed(refreshStats, STATS_DELAY_MS);
     }
 
-    /** Updates the status line and the line numbers from the body text. */
     private void updateStats() {
         if (bodyField == null || statsView == null || !editing) {
             return;
@@ -845,7 +796,6 @@ public class NoteFragment extends Fragment {
         bodyGutter.setLineCount(lines);
     }
 
-    /** The rounded panel behind the note body, in the theme's container colour. */
     private static android.graphics.drawable.Drawable bodyPanelBackground(final android.content.Context context) {
         final android.util.TypedValue value = new android.util.TypedValue();
         context.getTheme().resolveAttribute(
@@ -856,7 +806,6 @@ public class NoteFragment extends Fragment {
         return panel;
     }
 
-    /** Rebuilds the chips from the tag text, so undo, redo and drafts show the same tags as the text. */
     private void renderTagChips() {
         if (tagChips == null || tagsField == null) {
             return;
@@ -894,7 +843,6 @@ public class NoteFragment extends Fragment {
         }
     }
 
-    /** Turns the text in the tag box into tags, and clears the box. */
     private void commitTagInput() {
         if (tagInput == null) {
             return;
@@ -911,7 +859,6 @@ public class NoteFragment extends Fragment {
         tagsField.setText(tags);
     }
 
-    /** A watcher that runs one action after each change, and ignores the text itself. */
     private static TextWatcher afterEdit(final Runnable action) {
         return new TextWatcher() {
             @Override
@@ -1005,7 +952,6 @@ public class NoteFragment extends Fragment {
         }
     }
 
-    /** Asks first, since every change made after editing started is dropped. */
     private void confirmUndoAll() {
         if (editStart == null || !editing) {
             return;
@@ -1018,7 +964,6 @@ public class NoteFragment extends Fragment {
                 .show();
     }
 
-    /** Puts the title, tags and body back to how they were when editing started. */
     private void undoAll() {
         if (editStart == null || !editing) {
             return;
@@ -1031,7 +976,6 @@ public class NoteFragment extends Fragment {
         setTexts(editStart);
     }
 
-    /** Brings back what the last undo all removed, until the user types again. */
     private void redoAll() {
         if (beforeUndoAll == null || !editing) {
             return;
@@ -1041,7 +985,6 @@ public class NoteFragment extends Fragment {
         setTexts(before);
     }
 
-    /** Sets all three fields as one change. The per-field undo starts again from the new text. */
     private void setTexts(final String[] texts) {
         replaying = true;
         titleField.setText(texts[FIELD_TITLE]);
@@ -1098,10 +1041,6 @@ public class NoteFragment extends Fragment {
         handler.postDelayed(autosave, DRAFT_DELAY_MS);
     }
 
-    /**
-     * Writes the unsaved text as a sealed draft, or removes the draft when the text matches the saved
-     * note. Writes go through one queue, so an older write never replaces a newer one.
-     */
     private void saveDraftNow() {
         handler.removeCallbacks(autosave);
         final App.Session session = App.session();
@@ -1134,7 +1073,6 @@ public class NoteFragment extends Fragment {
         });
     }
 
-    /** Looks for a draft of this note and offers to restore it. Runs each time editing starts. */
     private void offerDraft() {
         final App.Session session = App.session();
         if (fileMode || session == null || getContext() == null) {
@@ -1177,7 +1115,6 @@ public class NoteFragment extends Fragment {
                 .show();
     }
 
-    /** Puts the draft's text in the fields as edits, so that undo can return to the saved note. */
     private void applyDraft(final Draft draft) {
         if (!editing) {
             return;
@@ -1208,7 +1145,6 @@ public class NoteFragment extends Fragment {
         });
     }
 
-    /** Shows the warning once. The next draft that is written clears it. */
     private void draftFailed() {
         if (draftWarned || !isAdded()) {
             return;
@@ -1217,7 +1153,6 @@ public class NoteFragment extends Fragment {
         toast(R.string.toast_draftFailed);
     }
 
-    /** Drafts are kept in the no-backup folder, so they are not copied to a cloud backup. */
     private File draftDir() {
         return DraftStore.dirUnder(requireContext().getNoBackupFilesDir());
     }

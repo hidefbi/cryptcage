@@ -6,7 +6,6 @@
  */
 package com.cryptcage.utils;
 
-/** A vault container could not be read or written. */
 final class StoreException extends Exception {
 
     private static final long serialVersionUID = 1L;

@@ -17,30 +17,16 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * An open vault as the screens use it. Bodies and file contents are read only when asked for,
- * so the list stays cheap even when the vault is large. Changes are saved by {@link #save()}.
- *
- * Every method is synchronized, so the screens and background tasks can share one session.
- * Search takes the lock once per note, which keeps the screen responsive while it runs.
- * After {@link #close()} the throwing methods fail with REJECTED and the others return nothing,
- * so a task that is still running when the vault locks does not crash the app.
- */
 public final class VaultSession implements AutoCloseable {
 
-    /** Total content the vault can hold. */
     public static final long CONTENT_LIMIT = NoteRepository.CONTENT_LIMIT;
 
-    /** Largest single file that can be attached. */
     public static final long MAX_FILE_BYTES = FileKinds.MAX_FILE_BYTES;
 
-    /** Largest note body that can be written. Notes already stored above it still open. */
     public static final long MAX_NOTE_BYTES = 8L * 1024 * 1024;
 
-    /** Largest container file that can be imported. Leaves room for unused records. */
     public static final long MAX_CONTAINER_BYTES = 2L * CONTENT_LIMIT;
 
-    /** What a list row needs. Bodies and file contents are not included. */
     public static final class Summary {
         public final long id;
         public final boolean file;
@@ -82,15 +68,10 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** Creates a new, empty vault at a path that does not exist yet. */
     public static VaultSession create(final File file, final char[] password) throws VaultException {
         return create(file, password, null);
     }
 
-    /**
-     * Creates a new vault and, when a guard is given, starts its record for this path. An older
-     * record for the same path belongs to a file that is gone, so it is dropped first.
-     */
     public static VaultSession create(final File file, final char[] password, final GenerationGuard guard)
             throws VaultException {
         final String path = file.getAbsolutePath();
@@ -107,15 +88,10 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** Opens an existing vault. A wrong password and a damaged file give the same error. */
     public static VaultSession open(final File file, final char[] password) throws VaultException {
         return open(file, password, null);
     }
 
-    /**
-     * Opens an existing vault. With a guard, a file older than the newest generation recorded for
-     * this path is refused and nothing is written.
-     */
     public static VaultSession open(final File file, final char[] password, final GenerationGuard guard)
             throws VaultException {
         final String path = file.getAbsolutePath();
@@ -138,10 +114,6 @@ public final class VaultSession implements AutoCloseable {
         return session;
     }
 
-    /**
-     * A vault keyed with fewer rounds than the current default is rekeyed now, while its password
-     * is known. This is best effort. If it fails, the vault stays as it was and is still open.
-     */
     private void upgradeKdf(final char[] password) {
         try {
             changePassword(password);
@@ -150,7 +122,6 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** True if the file starts with the container magic. Only checks the first bytes. */
     public static boolean isVault(final File file) {
         try (InputStream in = new FileInputStream(file)) {
             final byte[] head = new byte[4];
@@ -160,13 +131,11 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** True if the bytes start with the container magic. Used to check an import before copying it. */
     public static boolean looksLikeVault(final byte[] head) {
         return head != null && head.length >= 4
                 && head[0] == 'C' && head[1] == 'C' && head[2] == '3' && head[3] == 0;
     }
 
-    /** All entries in creation order. Empty after close. */
     public synchronized List<Summary> list() {
         final List<Summary> out = new ArrayList<>();
         if (closed) {
@@ -182,7 +151,6 @@ public final class VaultSession implements AutoCloseable {
         return new Summary(entry(id));
     }
 
-    /** The text of a note. */
     public synchronized String body(final long id) throws VaultException {
         try {
             return live().readBody(id);
@@ -191,7 +159,6 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** The contents of a file entry. */
     public synchronized byte[] fileData(final long id) throws VaultException {
         try {
             return live().readFile(id);
@@ -200,7 +167,6 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** Writes a stored file to the stream, one block at a time. See NoteRepository.copyFile. */
     public synchronized void copyFile(final long id, final OutputStream out)
             throws VaultException, IOException {
         try {
@@ -265,7 +231,6 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** Copies a note or file under a new title. The copy is placed right after the original. */
     public synchronized long duplicate(final long id, final String title) throws VaultException {
         try {
             return live().duplicate(id, title);
@@ -274,7 +239,6 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** Sets the manual order to the given ids, in that order. */
     public synchronized void reorder(final List<Long> ids) throws VaultException {
         try {
             live().reorder(ids);
@@ -291,11 +255,6 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /**
-     * Ids of entries whose title, tags or file name contain the text, or whose note body does.
-     * Case is ignored. Every note body is read, so this can take a while on a large vault; call it
-     * off the UI thread. An empty text matches everything.
-     */
     public List<Long> search(final String text) throws VaultException {
         final String needle = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
         final List<Long> ids = new ArrayList<>();
@@ -321,7 +280,6 @@ public final class VaultSession implements AutoCloseable {
         return hits;
     }
 
-    /** Lower-cased tag names mapped to how many entries use them. Empty after close. */
     public synchronized Map<String, Integer> tagCounts() {
         final Map<String, Integer> counts = new TreeMap<>();
         if (closed) {
@@ -340,7 +298,6 @@ public final class VaultSession implements AutoCloseable {
         return counts;
     }
 
-    /** Ids of notes carrying the tag. Empty after close. */
     public synchronized List<Long> withTag(final String tag) {
         final List<Long> ids = new ArrayList<>();
         if (tag == null || closed) {
@@ -361,7 +318,6 @@ public final class VaultSession implements AutoCloseable {
         return ids;
     }
 
-    /** Saves every change made since the last save. */
     public synchronized void save() throws VaultException {
         try {
             live().commit();
@@ -371,10 +327,6 @@ public final class VaultSession implements AutoCloseable {
         remember();
     }
 
-    /**
-     * Makes the vault open with a new password. Pending changes are saved first. The old password
-     * stops working as soon as this returns. Slow; run it off the UI thread.
-     */
     public synchronized void changePassword(final char[] password) throws VaultException {
         try {
             live().changePassword(password);
@@ -384,7 +336,6 @@ public final class VaultSession implements AutoCloseable {
         remember();
     }
 
-    /** True when the file holds enough unused data that a rewrite would be worth it. */
     public synchronized boolean needsCompaction() throws VaultException {
         try {
             return live().needsCompaction();
@@ -393,7 +344,6 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** Rewrites the file without unused data. Saves pending changes first. Slow; run it off the UI thread. */
     public synchronized void compact() throws VaultException {
         try {
             live().compact();
@@ -403,7 +353,6 @@ public final class VaultSession implements AutoCloseable {
         remember();
     }
 
-    /** Content counted against {@link #CONTENT_LIMIT}. Zero after close. */
     public synchronized long usedBytes() {
         return closed ? 0 : repo.usedBytes();
     }
@@ -447,7 +396,6 @@ public final class VaultSession implements AutoCloseable {
         return value != null && value.toLowerCase(Locale.ROOT).contains(needle);
     }
 
-    /** Encrypts a draft with a key that only this vault can derive. The result can be stored anywhere. */
     public synchronized byte[] sealDraft(final byte[] plain) throws VaultException {
         try {
             return live().sealDraft(plain);
@@ -456,7 +404,6 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
-    /** Decrypts a draft made by {@link #sealDraft}. Fails for a draft of another vault. */
     public synchronized byte[] openDraft(final byte[] sealed) throws VaultException {
         try {
             return live().openDraft(sealed);

@@ -9,7 +9,6 @@ package com.cryptcage.ui;
 import com.cryptcage.R;
 import com.cryptcage.utils.VaultException;
 
-/** The message shown to the user for a vault error. */
 final class VaultMessages {
 
     private VaultMessages() {

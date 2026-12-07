@@ -13,10 +13,6 @@ import android.graphics.Paint;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 
-/**
- * Draws an emoji as a toolbar icon. Emoji keep their own colours, so the icon fits every theme
- * without tinting.
- */
 final class EmojiIcon {
 
     static final String EXPORT = "\u23EC\uFE0F";

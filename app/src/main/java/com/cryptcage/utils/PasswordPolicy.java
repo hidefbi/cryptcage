@@ -8,27 +8,14 @@ package com.cryptcage.utils;
 
 import java.util.Locale;
 
-/**
- * Rules for passwords chosen when a vault is created, its password is changed, or an export is
- * protected. Passwords accepted by older versions still open normally; only new ones are checked.
- *
- * <p>A password is refused when it is shorter than {@link #MIN_LENGTH}, when it is a common
- * password or a common word with simple substitutions (for example {@code P@ssw0rd2026}), or when
- * it follows an obvious pattern: a repeated character, a run such as {@code 1234} or
- * {@code dcba}, a keyboard row such as {@code qwer}, or a block repeated over and over.
- */
 public final class PasswordPolicy {
 
-    /** Minimum length, counted in characters (code points). */
     public static final int MIN_LENGTH = 12;
 
-    /** This many equal characters in a row is refused. */
     private static final int REPEAT_LIMIT = 4;
 
-    /** A counting or keyboard run of this many characters is refused. */
     private static final int RUN_LIMIT = 4;
 
-    /** A common word is also refused when it appears inside a longer password of this size. */
     private static final int CONTAINS_MIN = 7;
 
     private static final String[] KEYBOARD_ROWS = {
@@ -82,10 +69,6 @@ public final class PasswordPolicy {
         return Result.OK;
     }
 
-    /**
-     * True when the letters of the password, after undoing common substitutions and dropping
-     * digits and symbols, are a common word. "P@ssw0rd2026" and "iloveyou!!" both match.
-     */
     static boolean isCommon(final String password) {
         final String core = core(password);
         if (core.isEmpty()) {
@@ -102,7 +85,6 @@ public final class PasswordPolicy {
         return false;
     }
 
-    /** True when the password follows one of the obvious patterns. */
     static boolean isPredictable(final String password) {
         final String lower = password.toLowerCase(Locale.ROOT);
         return hasRepeat(lower, REPEAT_LIMIT)
@@ -111,7 +93,6 @@ public final class PasswordPolicy {
                 || isBlockRepeat(lower);
     }
 
-    /** Lower-case letters only, with the usual look-alike characters turned back into letters. */
     private static String core(final String password) {
         final StringBuilder out = new StringBuilder(password.length());
         final String lower = password.toLowerCase(Locale.ROOT);
@@ -162,7 +143,6 @@ public final class PasswordPolicy {
         return false;
     }
 
-    /** A run of letters or digits, each one step up or down from the one before. */
     private static boolean hasSequence(final String s, final int count) {
         int run = 1;
         int direction = 0;
@@ -206,7 +186,6 @@ public final class PasswordPolicy {
         return false;
     }
 
-    /** True when the whole password is one shorter piece repeated at least twice, such as abcabc. */
     private static boolean isBlockRepeat(final String s) {
         final int length = s.length();
         for (int size = 1; size <= length / 2; size++) {

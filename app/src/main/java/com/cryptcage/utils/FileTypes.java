@@ -11,10 +11,6 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * The file types CryptCage accepts. Each type has a category, a flag for the text editor,
- * and a content check so that a renamed file is noticed.
- */
 public final class FileTypes {
 
     public enum Category {
@@ -28,7 +24,6 @@ public final class FileTypes {
         DATABASE
     }
 
-    /** One supported extension. */
     public static final class Kind {
         public final String extension;
         public final Category category;
@@ -41,11 +36,8 @@ public final class FileTypes {
         }
     }
 
-    /** The outcome of checking a file against its extension. */
     public static final class Check {
-        /** Null when the extension is not supported. */
         public final Kind kind;
-        /** False when the content does not agree with the extension. */
         public final boolean matches;
 
         Check(final Kind kind, final boolean matches) {
@@ -53,17 +45,14 @@ public final class FileTypes {
             this.matches = matches;
         }
 
-        /** Editing is offered only when the type allows it and the content agrees with it. */
         public boolean editable() {
             return kind != null && kind.editable && matches;
         }
 
-        /** True for text of a supported text type, whether or not it may be edited. */
         public boolean text() {
             return kind != null && kind.category == Category.TEXT && matches;
         }
 
-        /** Keys and certificates get a warning when they are imported. */
         public boolean secret() {
             return kind != null && kind.category == Category.SECRET;
         }
@@ -105,13 +94,11 @@ public final class FileTypes {
         KINDS.put(ext, new Kind(ext, category, editable));
     }
 
-    /** The kind for a file name, judged by its extension. Null if the extension is not supported. */
     public static Kind kindOf(final String fileName) {
         final String ext = extensionOf(fileName);
         return ext.isEmpty() ? null : KINDS.get(ext);
     }
 
-    /** Checks the bytes against the extension. */
     public static Check check(final String fileName, final byte[] data) {
         final Kind kind = kindOf(fileName);
         if (kind == null || data == null || data.length == 0) {
@@ -120,11 +107,6 @@ public final class FileTypes {
         return new Check(kind, matchesSignature(kind, data));
     }
 
-    /**
-     * A file name that is safe to store: directories are dropped, the name is sanitized,
-     * and the extension is kept in lower case. Null if the extension is not supported
-     * or nothing usable is left of the name.
-     */
     public static String cleanFileName(final String raw) {
         if (raw == null) {
             return null;
@@ -140,7 +122,6 @@ public final class FileTypes {
         return cleaned == null ? null : cleaned + "." + ext;
     }
 
-    /** Lower-case extension without the dot, or an empty string. */
     public static String extensionOf(final String fileName) {
         if (fileName == null) {
             return "";

@@ -10,11 +10,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Copies the chosen entries into a new vault file with its own password. The result is an
- * ordinary vault, so it can be imported back with the same password. Names, bodies and tags are
- * all encrypted, and the copy is read back once before it is handed over.
- */
 public final class VaultExport {
 
     private VaultExport() {

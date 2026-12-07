@@ -33,23 +33,8 @@ import androidx.annotation.RequiresApi;
 import com.cryptcage.utils.PinEnvelope;
 import com.cryptcage.utils.PinRules;
 
-/**
- * The PIN and the master passwords it can unlock.
- *
- * A saved password goes through two layers. The inner layer is AES-GCM with a device key from the
- * Android Keystore, which cannot be exported and can only be used while the device is unlocked
- * (Android 9 and later). The outer layer is AES-GCM with a key derived from the PIN. Both layers
- * are bound to the vault name, so a copy cannot be moved to another vault. The device key alone
- * cannot open a copy, and the PIN alone cannot either.
- *
- * One PIN is shared by all vaults. Wrong PINs are counted, and after {@link PinRules#MAX_FAILURES}
- * of them the PIN and every saved copy are removed. The databases are not changed.
- *
- * PIN unlock needs Android 6.0 or later. On older versions {@link #supported()} is false.
- */
 public final class PinStore {
 
-    /** Result of checking a PIN key against the verifier. */
     public enum Check { OK, WRONG, WIPED, NOT_SET }
 
     private static final String PREFS = "pin_lock_v2";
@@ -68,7 +53,6 @@ public final class PinStore {
     private static final int SALT_BYTES = 32;
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    /** A password held while the PIN dialog is open. Only one can be held at a time. */
     private static char[] heldPassword;
 
     private PinStore() {
@@ -82,7 +66,6 @@ public final class PinStore {
         return prefs(context).contains(KEY_VERIFIER);
     }
 
-    /** True when this vault has a saved copy of its password. */
     public static boolean hasCredential(final Context context, final String vault) {
         return isEnabled(context) && prefs(context).contains(vaultKey(vault));
     }
@@ -91,10 +74,6 @@ public final class PinStore {
         return PinRules.attemptsLeft(prefs(context).getInt(KEY_FAILURES, 0));
     }
 
-    /**
-     * Sets the PIN. Returns its key so the caller can save the first copy without deriving it again.
-     * The caller wipes the key.
-     */
     @RequiresApi(Build.VERSION_CODES.M)
     public static byte[] enable(final Context context, final char[] pin) throws GeneralSecurityException {
         final byte[] salt = new byte[SALT_BYTES];
@@ -117,7 +96,6 @@ public final class PinStore {
         }
     }
 
-    /** The PIN key for a PIN, from the stored salt. Null when no PIN is set. The caller wipes it. */
     public static byte[] deriveKey(final Context context, final char[] pin) throws GeneralSecurityException {
         final SharedPreferences prefs = prefs(context);
         final byte[] salt = decode(prefs.getString(KEY_SALT, null));
@@ -128,11 +106,6 @@ public final class PinStore {
         return PinEnvelope.deriveKey(pin, salt, iterations);
     }
 
-    /**
-     * Moves a PIN set before the stronger count to that count, with its saved copies. Call it only
-     * after the PIN key has been checked. Returns the new key, or null when nothing was moved. The
-     * caller wipes the returned key. If anything fails, nothing is changed.
-     */
     @RequiresApi(Build.VERSION_CODES.M)
     public static byte[] upgradeIfNeeded(final Context context, final char[] pin, final byte[] oldKey) {
         final SharedPreferences prefs = prefs(context);
@@ -170,10 +143,6 @@ public final class PinStore {
         }
     }
 
-    /**
-     * Checks a PIN key against the verifier. A wrong key counts as a failure, and the limit removes
-     * the PIN and every saved copy.
-     */
     public static Check verify(final Context context, final byte[] key) {
         final SharedPreferences prefs = prefs(context);
         final byte[] verifier = decode(prefs.getString(KEY_VERIFIER, null));
@@ -193,7 +162,6 @@ public final class PinStore {
         return Check.WRONG;
     }
 
-    /** Saves a copy of the vault's password. The PIN key must already be checked. */
     @RequiresApi(Build.VERSION_CODES.M)
     public static void saveCredential(final Context context, final String vault, final byte[] key,
                                       final char[] password) throws GeneralSecurityException {
@@ -208,7 +176,6 @@ public final class PinStore {
         prefs(context).edit().putString(vaultKey(vault), encode(outer)).apply();
     }
 
-    /** Returns the saved password of the vault, or null when there is none or it cannot be opened. */
     @RequiresApi(Build.VERSION_CODES.M)
     public static char[] loadCredential(final Context context, final String vault, final byte[] key) {
         final byte[] stored = decode(prefs(context).getString(vaultKey(vault), null));
@@ -228,32 +195,27 @@ public final class PinStore {
         }
     }
 
-    /** Deletes the saved password of one vault, for example when the vault is deleted. */
     public static void removeCredential(final Context context, final String vault) {
         prefs(context).edit().remove(vaultKey(vault)).apply();
     }
 
-    /** Turns PIN unlock off: removes the PIN, every saved copy and the device key. */
     public static void disable(final Context context) {
         prefs(context).edit().clear().apply();
         deleteLegacy(context);
         deleteDeviceKey();
     }
 
-    /** Holds a copy of the password until the PIN dialog finishes. The caller keeps its own array. */
     public static synchronized void holdPassword(final char[] password) {
         dropPassword();
         heldPassword = password.clone();
     }
 
-    /** Takes the held copy. It is no longer held after this call. */
     public static synchronized char[] takePassword() {
         final char[] password = heldPassword;
         heldPassword = null;
         return password;
     }
 
-    /** Wipes and forgets the held copy. */
     public static synchronized void dropPassword() {
         if (heldPassword != null) {
             Arrays.fill(heldPassword, '\0');
@@ -277,7 +239,6 @@ public final class PinStore {
         return text == null ? null : Base64.decode(text, Base64.NO_WRAP);
     }
 
-    /** Inner layer: IV followed by the AES-GCM ciphertext, bound to the vault name. */
     @RequiresApi(Build.VERSION_CODES.M)
     private static byte[] deviceWrap(final Context context, final String vault, final byte[] plain)
             throws GeneralSecurityException {
@@ -309,10 +270,6 @@ public final class PinStore {
         return (DEVICE_AAD_PREFIX + vault).getBytes(StandardCharsets.UTF_8);
     }
 
-    /**
-     * The device key. Usable only while the device is unlocked (Android 9 and later), and kept in
-     * StrongBox when the hardware has it. Created on first use when create is true.
-     */
     @RequiresApi(Build.VERSION_CODES.M)
     private static SecretKey deviceKey(final Context context, final boolean create) throws GeneralSecurityException {
         try {

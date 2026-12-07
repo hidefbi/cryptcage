@@ -62,13 +62,6 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 
-/**
- * The notes of an open vault. On a phone the list fills the screen and a note opens in
- * NoteActivity. On a wide screen the list sits on the left and the note on the right.
- *
- * The list is built from the index only, so bodies are not read to show it. A text search reads
- * the bodies on a worker thread and the newest search wins.
- */
 public class MainActivity extends SecureActivity
         implements ChoosePasswordDialogFragment.Callback, InsertPasswordDialogFragment.Callback,
         NoteFragment.Listener {
@@ -100,7 +93,6 @@ public class MainActivity extends SecureActivity
     private NotesAdapter adapter;
     private ActivityResultLauncher<String[]> importLauncher;
     private ActivityResultLauncher<String> backupLauncher;
-    /** The vault whose backup is waiting for a destination from the file picker. */
     private App.Session pendingBackup;
     private ExportFlow exportFlow;
     private NoteGestures gestures;
@@ -113,7 +105,6 @@ public class MainActivity extends SecureActivity
 
     private String selectedTag;
     private String query = "";
-    /** Ids that match the query, or null when no search is applied. */
     private Set<Long> searchHits;
     private long searchToken;
     private boolean selecting;
@@ -263,13 +254,11 @@ public class MainActivity extends SecureActivity
         updateToolbarMenu();
     }
 
-    /** The note list header reaches up under the status bar. */
     @Override
     protected View headerUnderStatusBar() {
         return findViewById(R.id.header);
     }
 
-    /** The header of the note list uses the primary container colour, so the status bar matches it. */
     @Override
     protected int statusBarColor() {
         final android.util.TypedValue value = new android.util.TypedValue();
@@ -296,7 +285,6 @@ public class MainActivity extends SecureActivity
         refresh();
     }
 
-    /** Closes the open menu, leaves the detail or the selection, or asks before the vault closes. */
     private void handleBack() {
         if (fabMenuOpen) {
             closeFabMenu();
@@ -331,7 +319,6 @@ public class MainActivity extends SecureActivity
         PasswordChange.apply(this, password);
     }
 
-    /** The current password, checked before the new one is asked for. */
     @Override
     public void onPasswordEntered(final String fileName, final char[] password) {
         final App.Session session = App.session();
@@ -462,7 +449,6 @@ public class MainActivity extends SecureActivity
         refresh();
     }
 
-    /** The toolbar shows the selection actions while items are selected, and the vault actions otherwise. */
     private void updateToolbarMenu() {
         toolbar.getMenu().clear();
         if (selecting) {
@@ -495,7 +481,6 @@ public class MainActivity extends SecureActivity
         }
     }
 
-    /** Opens the add menu above the button. The button turns into a close icon. */
     private void openFabMenu() {
         fabMenuOpen = true;
         fabScrim.setVisibility(View.VISIBLE);
@@ -503,11 +488,6 @@ public class MainActivity extends SecureActivity
         fab.animate().rotation(45f).setDuration(150).start();
     }
 
-    /**
-     * Starts a whole-vault backup. The vault file is copied as it is, so the backup opens with the
-     * same master password. Unsaved drafts live outside the vault file and are not in the copy, so
-     * the user is warned first when there are any.
-     */
     private void startBackup() {
         final App.Session session = App.session();
         if (session == null) {
@@ -531,7 +511,6 @@ public class MainActivity extends SecureActivity
         backupLauncher.launch(VaultBackup.suggestedName(session.file.getName()));
     }
 
-    /** Saves the vault, copies its file to the chosen place, and checks the copy by its digest. */
     private void writeBackup(final Uri uri) {
         final App.Session session = pendingBackup;
         pendingBackup = null;
@@ -581,7 +560,6 @@ public class MainActivity extends SecureActivity
         confirmDelete(new ArrayList<>(selectedIds));
     }
 
-    /** Asks before deleting. Read-only entries are left out, and the user is told how many were kept. */
     private void confirmDelete(final List<Long> ids) {
         if (ids.isEmpty()) {
             toast(R.string.toast_nothingSelected);
@@ -633,7 +611,6 @@ public class MainActivity extends SecureActivity
         }
     }
 
-    /** Actions of the long-press menu. Each one runs after the menu has closed. */
     private final NoteMenu.Actions noteActions = new NoteMenu.Actions() {
         @Override
         public void select(final long id) {
@@ -663,7 +640,6 @@ public class MainActivity extends SecureActivity
         }
     };
 
-    /** Closes the menu. The listener is removed first, so the highlight is kept by the caller. */
     private void dismissMenu() {
         if (notePopup != null) {
             notePopup.setOnDismissListener(null);
@@ -672,7 +648,6 @@ public class MainActivity extends SecureActivity
         }
     }
 
-    /** The summary of a row, or null when it is gone. */
     private VaultSession.Summary summaryOrNull(final long id) {
         final App.Session session = App.session();
         if (session == null) {
@@ -685,10 +660,6 @@ public class MainActivity extends SecureActivity
         }
     }
 
-    /**
-     * Copies a note or file next to the original, with a copy suffix on the title. The copy is
-     * placed right after the original, which only shows in manual order, so the list switches to it.
-     */
     private void copyEntry(final long id) {
         if (readOnlyIds.contains(id)) {
             return;
@@ -725,7 +696,6 @@ public class MainActivity extends SecureActivity
         refresh();
     }
 
-    /** Saves the order left by a drag and switches the list to manual order. */
     private void saveOrder(final List<Long> ids) {
         final App.Session session = App.session();
         if (session == null) {
@@ -754,7 +724,6 @@ public class MainActivity extends SecureActivity
         return ids;
     }
 
-    /** Runs the text search on a worker thread. The newest request wins; an empty query clears it. */
     private void startSearch() {
         final long token = ++searchToken;
         final String text = query;
@@ -786,7 +755,6 @@ public class MainActivity extends SecureActivity
         });
     }
 
-    /** Rebuilds the list and the tag chips from the open vault's index. */
     private void refresh() {
         final App.Session session = App.session();
         if (session == null) {

@@ -12,19 +12,12 @@ import java.io.OutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/**
- * Whole-vault backups. A backup is a byte-for-byte copy of the vault file. It is encrypted with
- * the same master password as the vault, so it can be imported again with the usual import and
- * opened with that password. Nothing is decrypted or re-encrypted on the way.
- */
 public final class VaultBackup {
 
-    /** Suffix added to the vault name when a backup is suggested, before the extension. */
     public static final String SUFFIX = "-backup";
 
     private static final int BUFFER = 64 * 1024;
 
-    /** Length and SHA-256 digest of some bytes. */
     public static final class Digest {
         public final long length;
         public final String sha256;
@@ -52,12 +45,10 @@ public final class VaultBackup {
     private VaultBackup() {
     }
 
-    /** The file name offered when saving a backup, for example "work-backup.ncf". */
     public static String suggestedName(final String vaultFileName) {
         return StringMethods.getNameDB(vaultFileName) + SUFFIX + StringMethods.EXTENSION;
     }
 
-    /** Copies the input to the output and returns what was written. The output is not closed. */
     public static Digest copy(final InputStream in, final OutputStream out) throws IOException {
         final MessageDigest digest = newDigest();
         final byte[] buffer = new byte[BUFFER];
@@ -72,7 +63,6 @@ public final class VaultBackup {
         return new Digest(total, hex(digest.digest()));
     }
 
-    /** Reads the input to the end and returns its length and digest. */
     public static Digest digest(final InputStream in) throws IOException {
         final MessageDigest digest = newDigest();
         final byte[] buffer = new byte[BUFFER];

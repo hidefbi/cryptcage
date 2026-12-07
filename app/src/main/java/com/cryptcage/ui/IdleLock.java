@@ -18,13 +18,6 @@ import androidx.preference.PreferenceManager;
 import com.cryptcage.app.App;
 import com.cryptcage.utils.IdleRules;
 
-/**
- * Locks the vault after the time set in the settings with no touch or key press. The rule follows
- * KeePassPN: each touch records the time, and a check at the end of the timeout either locks the
- * vault or waits for the time that is left. The timer keeps running while the app is in the
- * background. A dialog that is open on the front screen counts as activity, because its taps do
- * not reach the screen underneath.
- */
 final class IdleLock {
 
     static final String KEY = "pref_autoLock";
@@ -40,13 +33,11 @@ final class IdleLock {
     private static boolean scheduled;
     private static Context appContext;
     private static SecureActivity front;
-    /** The session the times above belong to. A new unlock starts the count again. */
     private static App.Session seen;
 
     private IdleLock() {
     }
 
-    /** The timeout in milliseconds from the settings. Zero means the idle lock is off. */
     static long timeoutMs(final Context context) {
         final String value = PreferenceManager.getDefaultSharedPreferences(context)
                 .getString(KEY, DEFAULT_SECONDS);
@@ -57,10 +48,6 @@ final class IdleLock {
         }
     }
 
-    /**
-     * Called when a screen comes to the front. If the time has already passed, the vault is
-     * locked here, and the screen sends the user to the picker in its own onResume.
-     */
     static void resume(final SecureActivity activity) {
         front = activity;
         syncSession();
@@ -71,14 +58,12 @@ final class IdleLock {
         touch(activity);
     }
 
-    /** Called when a screen goes to the back, so a dialog on it no longer counts. */
     static void pause(final SecureActivity activity) {
         if (front == activity) {
             front = null;
         }
     }
 
-    /** Called on each touch and key press. Starts the timer when it is not running yet. */
     static void touch(final Context context) {
         syncSession();
         lastTouch = SystemClock.elapsedRealtime();
@@ -122,7 +107,6 @@ final class IdleLock {
         }
     }
 
-    /** Starts the count again when a different vault has been opened, so an old time does not lock it. */
     private static void syncSession() {
         final App.Session current = App.session();
         if (current != seen) {

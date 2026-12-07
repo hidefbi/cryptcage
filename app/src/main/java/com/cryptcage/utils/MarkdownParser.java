@@ -12,19 +12,12 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Reads the small part of Markdown that the note preview shows: headings, bold, italic, inline
- * code, code blocks, lists, quotes and dividers. Links keep their text and lose the address.
- * Anything else is kept as typed. Bold and italic do not nest. A line break is a line break.
- * There are no Android classes here, so the parser runs in plain unit tests.
- */
 public final class MarkdownParser {
 
     public enum Kind {
         PARAGRAPH, HEADING, QUOTE, BULLET, NUMBERED, CODE, RULE
     }
 
-    /** A piece of text and the styles that apply to it. */
     public static final class Run {
         public final String text;
         public final boolean bold;
@@ -39,10 +32,8 @@ public final class MarkdownParser {
         }
     }
 
-    /** One paragraph, heading, list item, quote, code block or divider. */
     public static final class Block {
         public final Kind kind;
-        /** The heading level, or the number of a numbered item. Zero for the other kinds. */
         public final int level;
         public final List<Run> runs;
 
@@ -121,7 +112,6 @@ public final class MarkdownParser {
         return new Block(Kind.PARAGRAPH, 0, inline(text));
     }
 
-    /** Splits one line into runs. A marker with no closing partner stays as typed. */
     static List<Run> inline(final String text) {
         final List<Run> runs = new ArrayList<>();
         final StringBuilder plain = new StringBuilder();
@@ -179,7 +169,6 @@ public final class MarkdownParser {
         }
     }
 
-    /** True when the text between the markers does not start or end with a space. */
     private static boolean tight(final String text, final int from, final int to) {
         return to > from
                 && !Character.isWhitespace(text.charAt(from))

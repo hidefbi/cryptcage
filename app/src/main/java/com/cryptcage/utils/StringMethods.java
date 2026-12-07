@@ -8,9 +8,6 @@ package com.cryptcage.utils;
 
 import java.util.Locale;
 
-/**
- * Small helpers for vault names and extensions.
- */
 public final class StringMethods {
 
     public static final String EXTENSION = ".ncf";
@@ -19,7 +16,6 @@ public final class StringMethods {
     private StringMethods() {
     }
 
-    /** Name of the vault without directories and without the extension. */
     public static String getNameDB(final String path) {
         String name = path.substring(path.lastIndexOf('/') + 1);
         if (name.endsWith(EXTENSION)) {
@@ -35,10 +31,6 @@ public final class StringMethods {
         return str.toLowerCase(Locale.ROOT).contains(searchStr.toLowerCase(Locale.ROOT));
     }
 
-    /**
-     * Turns what the user typed into a safe file name, or returns null if nothing usable is left.
-     * Only letters, digits, spaces, dashes and underscores survive, so no path can be built from it.
-     */
     public static String sanitizeName(final String raw) {
         if (raw == null) {
             return null;

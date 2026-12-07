@@ -43,7 +43,6 @@ public class SettingsActivity extends SecureActivity
         implements ChoosePasswordDialogFragment.Callback, InsertPasswordDialogFragment.Callback,
         PinDialogFragment.Callback {
 
-    /** True while the current password is asked for before the master password is changed. */
     private boolean pendingChange;
 
     @Override
@@ -84,13 +83,11 @@ public class SettingsActivity extends SecureActivity
         PasswordChange.apply(this, password);
     }
 
-    /** Opens the PIN dialog for setup. The master password is not asked for. */
     void startPinSetup() {
         PinDialogFragment.newInstance(PinDialogFragment.MODE_SETUP, null)
                 .show(getSupportFragmentManager(), "pin_setup");
     }
 
-    /** Asks for the password of the open vault before biometric unlock is set up. */
     void startBiometricSetup() {
         final App.Session session = App.session();
         if (session == null) {
@@ -100,7 +97,6 @@ public class SettingsActivity extends SecureActivity
                 .show(getSupportFragmentManager(), "setup_password");
     }
 
-    /** Asks for the current password first. The new one is asked for only after it is checked. */
     void startChangePassword() {
         final App.Session session = App.session();
         if (session == null) {
@@ -112,7 +108,6 @@ public class SettingsActivity extends SecureActivity
                 .show(getSupportFragmentManager(), "change_old");
     }
 
-    /** The password of the open vault, checked before it is changed or biometric unlock is set up. */
     @Override
     public void onPasswordEntered(final String fileName, final char[] password) {
         final App.Session session = App.session();
@@ -209,7 +204,6 @@ public class SettingsActivity extends SecureActivity
 
     public static class SettingsFragment extends PreferenceFragmentCompat {
 
-        /** Shows whether the PIN and biometric unlock are on. */
         void refreshSecurityRows() {
             final Context context = requireContext();
             final Preference pin = findPreference("pref_pin");

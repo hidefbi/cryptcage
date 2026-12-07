@@ -52,10 +52,6 @@ import com.cryptcage.R;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
-/**
- * The start screen. It shows the most recent database, a list of the saved databases to open,
- * a field to create a new one, and an import for a file. Vaults are never read from shared storage.
- */
 public class SelectDatabaseActivity extends SecureActivity
         implements InsertPasswordDialogFragment.Callback, ChoosePasswordDialogFragment.Callback,
         PinDialogFragment.Callback {
@@ -77,17 +73,13 @@ public class SelectDatabaseActivity extends SecureActivity
     private ActivityResultLauncher<String[]> importLauncher;
     private String pendingCreateName;
     private PendingImport pendingImport;
-    /** A vault that is open while the PIN dialog asks whether to save its password. */
     private File pendingRegisterFile;
     private VaultSession pendingRegisterVault;
 
-    /** Names of the saved databases, newest first. */
     private final List<String> names = new ArrayList<>();
-    /** The database picked from the list, or null when none is picked. */
     private String selectedName;
     private boolean listExpanded;
 
-    /** A file picked on the start screen, to be stored in the database that is about to be created. */
     private static final class PendingImport {
         final String fileName;
         final byte[] data;
@@ -212,7 +204,6 @@ public class SelectDatabaseActivity extends SecureActivity
         }
     }
 
-    /** Fills the expandable list with one row per saved database. */
     private void showList() {
         listDatabases.removeAllViews();
         if (names.isEmpty()) {
@@ -297,7 +288,6 @@ public class SelectDatabaseActivity extends SecureActivity
                 .show(getSupportFragmentManager(), "create_password");
     }
 
-    /** Asks for the fingerprint when this database has a saved password, and the other ways otherwise. */
     private void askPassword(final String name) {
         if (BiometricVault.hasCredential(this, name)) {
             unlockWithBiometric(name);
@@ -306,7 +296,6 @@ public class SelectDatabaseActivity extends SecureActivity
         }
     }
 
-    /** The PIN when this database has a saved password, and the master password otherwise. */
     private void askWithoutBiometric(final String name) {
         if (PinStore.supported() && PinStore.hasCredential(this, name)) {
             PinDialogFragment.newInstance(PinDialogFragment.MODE_UNLOCK, name)
@@ -476,7 +465,6 @@ public class SelectDatabaseActivity extends SecureActivity
         startActivity(new Intent(this, MainActivity.class));
     }
 
-    /** Finishes opening the vault that was waiting for the PIN dialog. */
     private void continueRegisteredOpen() {
         if (pendingRegisterVault != null) {
             openVault(pendingRegisterFile, pendingRegisterVault);
@@ -546,7 +534,6 @@ public class SelectDatabaseActivity extends SecureActivity
         });
     }
 
-    /** A picked file that is a supported file type is imported into a new database; anything else is a vault. */
     private void onFilePicked(final Uri uri) {
         final String display = displayName(uri);
         if (FileTypes.kindOf(display) == null) {
@@ -610,7 +597,6 @@ public class SelectDatabaseActivity extends SecureActivity
                 .show();
     }
 
-    /** A database name taken from the file name, with a number added if that name is already in use. */
     private String uniqueDatabaseName(final String fileName) {
         final String stem = fileName.substring(0, fileName.lastIndexOf('.'));
         String base = StringMethods.sanitizeName(stem);

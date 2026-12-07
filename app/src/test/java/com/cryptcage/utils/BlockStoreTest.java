@@ -76,7 +76,6 @@ public class BlockStoreTest {
         }
     }
 
-    /** Everything a reader can see, as one string. Equal strings mean equal contents. */
     private static String describe(final BlockStore store) throws StoreException {
         final StringBuilder out = new StringBuilder();
         out.append("payload=").append(text(store.payload())).append(';');
@@ -189,11 +188,6 @@ public class BlockStoreTest {
         }
     }
 
-    /**
-     * Changing any single byte must either be detected, or leave what a reader sees unchanged.
-     * The only other state a flip can produce is the one before the last commit, because the
-     * older header slot is then the valid one. That state is authentic, so it is accepted here.
-     */
     @Test
     public void everyFlippedByteIsDetectedOrHarmless() throws Exception {
         final File file = newFile();

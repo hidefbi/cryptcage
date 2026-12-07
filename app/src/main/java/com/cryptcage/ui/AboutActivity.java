@@ -21,7 +21,6 @@ import androidx.appcompat.app.ActionBar;
 
 import com.cryptcage.R;
 
-/** Version, licence and the donation addresses. Needs no vault, so it opens from the picker too. */
 public class AboutActivity extends SecureActivity {
 
     @Override
@@ -57,7 +56,6 @@ public class AboutActivity extends SecureActivity {
         view.setOnClickListener(v -> openLink(url));
     }
 
-    /** Opens the address in whatever browser the device has. The app itself makes no connection. */
     private void openLink(final int url) {
         final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(url)));
         try {
@@ -76,7 +74,6 @@ public class AboutActivity extends SecureActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    /** Copies through the app's own clipboard path, so the usual clipboard timeout applies. */
     private void copyOnTap(final int row, final int address) {
         findViewById(row).setOnClickListener(v -> {
             ClipboardTimer.copy(this, getString(address));

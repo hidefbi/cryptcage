@@ -26,27 +26,8 @@ import javax.crypto.spec.SecretKeySpec;
 
 import com.cryptcage.utils.StoreException.Reason;
 
-/**
- * Vault container, format version 3.
- *
- * The file starts with a prologue: magic, version, file id, KDF settings, salt and the
- * data key wrapped by the password key. Two header slots follow, and records are appended
- * after them. A record is either a block or an index, sealed with AES-256-GCM and a random
- * nonce of its own. The additional data ties each record to the file id, its kind, its block
- * id and the generation it was written in, so records cannot be moved or copied.
- *
- * A commit appends the index, syncs, and then writes the header slot of the new generation.
- * The two slots alternate, so a crash leaves either the old state or the new one.
- *
- * Compaction and a password change both write a new file and put it in place of the old one.
- * The records are re-encrypted only when needed; a password change keeps them as they are.
- *
- * Known limit: whoever can write the file can put back an earlier committed state. Detecting
- * that needs a counter kept outside the file.
- */
 final class BlockStore implements AutoCloseable {
 
-    /** Largest plaintext of one block. */
     static final int BLOCK_BYTES = 4 * 1024 * 1024;
     static final int MAX_PAYLOAD_BYTES = 16 * 1024 * 1024;
     static final int MAX_BLOCKS = 1_000_000;
@@ -132,7 +113,6 @@ final class BlockStore implements AutoCloseable {
                 deriveKey(dataKey, "cc3 block key"), deriveKey(dataKey, "cc3 slot mac"));
     }
 
-    /** Makes a new, empty container at a path that does not exist yet. */
     static BlockStore create(final File file, final char[] password, final int iterations) throws StoreException {
         if (iterations < Cryptox.MIN_ITERATIONS || iterations > Cryptox.MAX_ITERATIONS) {
             throw new StoreException(Reason.BAD_ARGUMENT, "iteration count");
@@ -167,7 +147,6 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    /** Opens an existing container and loads its index. */
     private static boolean startsWithMagic(final RandomAccessFile raf) throws IOException {
         final byte[] head = new byte[MAGIC.length];
         raf.seek(0);
@@ -236,7 +215,6 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    /** Stores a block in memory and on disk. It is not part of the saved state until commit. */
     void putBlock(final long id, final byte[] plain) throws StoreException {
         ensureOpen();
         if (plain == null || plain.length > BLOCK_BYTES) {
@@ -257,7 +235,6 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    /** Returns the block, or null if there is no block with this id. */
     byte[] getBlock(final long id) throws StoreException {
         ensureOpen();
         final Ref ref = catalog.get(id);
@@ -286,19 +263,15 @@ final class BlockStore implements AutoCloseable {
         return new TreeSet<>(catalog.keySet());
     }
 
-    /** The payload saved with the last commit. */
     byte[] payload() {
         ensureOpen();
         return payload.clone();
     }
 
-    /** Saves the current blocks and the payload as the new state. */
-    /** The generation of the last commit that was read or written. */
     long generation() {
         return generation;
     }
 
-    /** The PBKDF2 rounds the file was last keyed with. */
     int iterations() {
         return iterations;
     }
@@ -330,7 +303,6 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    /** Bytes the container occupies on disk, unused records included. */
     long fileBytes() throws StoreException {
         ensureOpen();
         try {
@@ -340,7 +312,6 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    /** Bytes that the saved state needs: the header area and every referenced record. */
     long liveBytes() {
         ensureOpen();
         long total = DATA_START;
@@ -350,22 +321,12 @@ final class BlockStore implements AutoCloseable {
         return total;
     }
 
-    /**
-     * Rewrites the container with only the blocks in use and puts the result in place of this
-     * file. The data key is reused, so no password is needed. Changes must be committed first.
-     * Returns the store for the new file; this store is closed afterwards.
-     */
     BlockStore compact() throws StoreException {
         ensureOpen();
         requireCommitted();
         return rewrite(readPrologue());
     }
 
-    /**
-     * Replaces the password that protects the container. Records and the data key stay the same;
-     * only the prologue changes. Changes must be committed first. Returns the store for the new
-     * file; this store is closed afterwards.
-     */
     BlockStore rekey(final char[] password) throws StoreException {
         ensureOpen();
         requireCommitted();
@@ -394,22 +355,18 @@ final class BlockStore implements AutoCloseable {
         closeQuietly(raf);
     }
 
-    /** Test hook: from now on, every nonce written is recorded. */
     void startNonceLog() {
         nonceLog = new ArrayList<>();
     }
 
-    /** Test hook: nonces recorded since {@link #startNonceLog()}. */
     List<byte[]> nonces() {
         return nonceLog == null ? new ArrayList<byte[]>() : nonceLog;
     }
 
-    /** Test hook: where a block's record starts in the file. */
     long offsetOf(final long id) {
         return catalog.get(id).offset;
     }
 
-    /** Test hook: how long a block's record is in the file. */
     int lengthOf(final long id) {
         return catalog.get(id).length;
     }
@@ -428,10 +385,6 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    /**
-     * Writes a new file with the given prologue and the current records, puts it in place of
-     * this one, and returns a store for it. This store is closed afterwards.
-     */
     private BlockStore rewrite(final byte[] prologue) throws StoreException {
         final File tmp = new File(path.getParentFile(), "." + path.getName() + ".compact");
         if (tmp.exists() && !tmp.delete()) {
@@ -645,7 +598,6 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    /** The header as it is written to disk: magic, version, KDF settings, salt and wrapped data key. */
     private static byte[] buildPrologue(final byte[] fileId, final int iterations, final char[] password,
                                         final byte[] dataKey) throws GeneralSecurityException {
         final byte[] salt = Cryptox.randomBytes(Cryptox.SALT_BYTES);
@@ -673,7 +625,6 @@ final class BlockStore implements AutoCloseable {
         return Arrays.copyOfRange(prologue, 0, OFF_WRAP);
     }
 
-    /** Encrypts data for storage outside the container, with a key derived from the data key. */
     byte[] sealOutside(final String label, final byte[] plain) throws StoreException {
         final byte[] key = outsideKey(label);
         try {
@@ -685,7 +636,6 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    /** Decrypts data made by {@link #sealOutside}. Data sealed for another label or vault fails. */
     byte[] openOutside(final String label, final byte[] sealed) throws StoreException {
         final byte[] key = outsideKey(label);
         try {
@@ -705,7 +655,6 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    /** One HKDF-SHA256 step with a zero salt, enough for a 32-byte key. */
     private static byte[] deriveKey(final byte[] dataKey, final String label) throws GeneralSecurityException {
         final Mac extract = Mac.getInstance("HmacSHA256");
         extract.init(new SecretKeySpec(new byte[Cryptox.KEY_BYTES], "HmacSHA256"));

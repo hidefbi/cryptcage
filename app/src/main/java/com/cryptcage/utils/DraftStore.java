@@ -16,13 +16,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/**
- * Sealed drafts, one file per note. The files hold only what the vault sealed, so they are
- * unreadable without the vault's password. Each vault and each note gets its own file name.
- */
 public final class DraftStore {
 
-    /** Name for the draft of a note that has not been saved yet. */
     public static final String NEW_NOTE = "new";
 
     private final File dir;
@@ -31,12 +26,10 @@ public final class DraftStore {
         this.dir = dir;
     }
 
-    /** The drafts folder inside the given no-backup files folder of the app. */
     public static File dirUnder(final File noBackupFilesDir) {
         return new File(noBackupFilesDir, "drafts");
     }
 
-    /** True when at least one note of the vault at this path has a draft that is not saved yet. */
     public boolean hasDraftsFor(final String vaultPath) {
         final String[] names = dir.list();
         if (names == null) {
@@ -51,12 +44,10 @@ public final class DraftStore {
         return false;
     }
 
-    /** The file name for a note in a vault. The vault path is hashed, so the path is not visible. */
     public static String nameFor(final String vaultPath, final long noteId) {
         return hash(vaultPath) + "-" + (noteId < 0 ? NEW_NOTE : Long.toString(noteId));
     }
 
-    /** Writes the sealed bytes. A partial write never replaces an earlier draft. */
     public void save(final String name, final byte[] sealed) throws IOException {
         if (!dir.isDirectory() && !dir.mkdirs()) {
             throw new IOException("draft folder");
@@ -76,7 +67,6 @@ public final class DraftStore {
         }
     }
 
-    /** The sealed bytes, or null when there is no draft. */
     public byte[] load(final String name) throws IOException {
         final File file = new File(dir, name);
         if (!file.isFile()) {

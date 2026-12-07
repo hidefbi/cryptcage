@@ -36,24 +36,11 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.cryptcage.R;
 
-/**
- * Unlocks a database with the fingerprint or face the device already has.
- *
- * Each database that uses it keeps its own copy of the master password. The copy is encrypted
- * with a Keystore key that needs a fresh biometric check for every use, and the database name is
- * bound to it. Enrolling a new fingerprint invalidates the key on Android 7 and later, so the
- * copies stop working and the app falls back to the password.
- *
- * Needs Android 6.0 or later and a device with strong biometrics.
- */
 public final class BiometricVault {
 
-    /** Outcome of a biometric prompt. */
     public interface Listener {
-        /** The prompt passed. The cipher is ready for one use. */
         void onAuthenticated(Cipher cipher);
 
-        /** The prompt was cancelled, failed, or the key is gone. */
         void onFailed();
     }
 
@@ -68,12 +55,10 @@ public final class BiometricVault {
     private BiometricVault() {
     }
 
-    /** True when strong biometrics are enrolled and the OS is new enough. */
     public static boolean canUse(final Context context) {
         return unavailableReason(context) == 0;
     }
 
-    /** The string that says why biometric unlock cannot be used on this device, or 0 when it can. */
     public static int unavailableReason(final Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
             return R.string.bio_reason_os;
@@ -93,10 +78,6 @@ public final class BiometricVault {
         return R.string.bio_reason_no_hardware;
     }
 
-    /**
-     * Opens the system page for adding a fingerprint, and falls back to the security settings when
-     * the device does not have that page. The user does it themselves; nothing is forced.
-     */
     public static void openEnrollment(final Context context) {
         final Intent enroll = new Intent(Settings.ACTION_BIOMETRIC_ENROLL);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -114,16 +95,10 @@ public final class BiometricVault {
         return prefs(context).getBoolean(KEY_ENABLED, false);
     }
 
-    /** True when this database has a saved copy of its password. */
     public static boolean hasCredential(final Context context, final String vault) {
         return isEnabled(context) && prefs(context).contains(credentialKey(vault));
     }
 
-    /**
-     * A cipher for saving a password. The first use creates the Keystore key. If the key was
-     * invalidated by a new enrolment, every saved copy is cleared with it, because none of them
-     * can be read any more, and a new key is made.
-     */
     @RequiresApi(Build.VERSION_CODES.M)
     public static Cipher encryptCipher(final Context context) throws GeneralSecurityException {
         final Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -148,7 +123,6 @@ public final class BiometricVault {
         edit.putBoolean(KEY_ENABLED, false).apply();
     }
 
-    /** A cipher for reading the saved password of one database. It still needs the biometric check. */
     @RequiresApi(Build.VERSION_CODES.M)
     public static Cipher decryptCipher(final Context context, final String vault) throws GeneralSecurityException {
         final byte[] blob = decode(prefs(context).getString(credentialKey(vault), null));
@@ -166,7 +140,6 @@ public final class BiometricVault {
         return cipher;
     }
 
-    /** Saves the password with a cipher that has passed the biometric check. */
     @RequiresApi(Build.VERSION_CODES.M)
     public static void saveCredential(final Context context, final String vault, final Cipher authorized,
                                       final char[] password) throws GeneralSecurityException {
@@ -187,7 +160,6 @@ public final class BiometricVault {
         }
     }
 
-    /** Reads the saved password with a cipher that has passed the biometric check. */
     @RequiresApi(Build.VERSION_CODES.M)
     public static char[] loadCredential(final Context context, final String vault, final Cipher authorized)
             throws GeneralSecurityException {
@@ -204,18 +176,15 @@ public final class BiometricVault {
         }
     }
 
-    /** Deletes the saved password of one database, for example when the database is deleted. */
     public static void removeCredential(final Context context, final String vault) {
         prefs(context).edit().remove(credentialKey(vault)).apply();
     }
 
-    /** Turns biometric unlock off: removes every saved copy, the flag and the Keystore key. */
     public static void disable(final Context context) {
         prefs(context).edit().clear().apply();
         deleteKey();
     }
 
-    /** Shows the system prompt for the cipher. The listener is called on the main thread. */
     @RequiresApi(Build.VERSION_CODES.M)
     public static void authenticate(final FragmentActivity activity, final Cipher cipher, final int title,
                                     final Listener listener) {
@@ -255,7 +224,6 @@ public final class BiometricVault {
         return text == null ? null : Base64.decode(text, Base64.NO_WRAP);
     }
 
-    /** The key for this feature. It is created when missing and only if create is true. */
     @RequiresApi(Build.VERSION_CODES.M)
     private static SecretKey key(final boolean create) throws GeneralSecurityException {
         try {

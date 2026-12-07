@@ -25,7 +25,6 @@ import com.cryptcage.utils.PasswordPolicy;
 import com.cryptcage.utils.PasswordStrength;
 import com.cryptcage.R;
 
-/** Asks for a new master password, twice, and checks it against the password policy. */
 public class ChoosePasswordDialogFragment extends DialogFragment {
 
     public interface Callback {
@@ -91,7 +90,6 @@ public class ChoosePasswordDialogFragment extends DialogFragment {
         }
     }
 
-    /** Shows the meter while typing. It only informs, so the accept or reject rule stays in submit(). */
     private void showStrength(final String password) {
         final PasswordStrength.Reading reading = PasswordStrength.read(password);
         strengthBar.setProgress(reading.level);

@@ -37,11 +37,6 @@ import com.cryptcage.utils.VaultExport;
 import com.cryptcage.utils.ZipExport;
 import com.cryptcage.R;
 
-/**
- * Asks for the export format, then writes the chosen entries to a location the user picks.
- * Formats: plain ZIP, plain 7z (offered from Android 8.0, because its writer needs java.nio.file),
- * an encrypted ZIP with AES, and an encrypted copy that is a CryptCage vault file.
- */
 final class ExportFlow {
 
     private static final String MIME_ZIP = "application/zip";
@@ -71,7 +66,6 @@ final class ExportFlow {
                 uri -> onTarget(uri));
     }
 
-    /** Starts an export of the given entry ids. Must be called on the UI thread. */
     void start(final List<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             toast(R.string.toast_nothingSelected);
@@ -104,7 +98,6 @@ final class ExportFlow {
                 .show();
     }
 
-    /** A plain export has no password, so the user confirms it before picking a place to save. */
     private void confirmPlain(final Format format) {
         new AlertDialog.Builder(activity)
                 .setMessage(R.string.export_plain_warning)
@@ -120,7 +113,6 @@ final class ExportFlow {
                 .show();
     }
 
-    /** 7z is written with java.nio.file, which Android has from version 8.0. */
     private static boolean sevenZipAvailable() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
     }

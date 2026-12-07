@@ -9,14 +9,8 @@ package com.cryptcage.utils;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Undo and redo for one text field. A run of single characters typed in quick succession counts
- * as one step, so an undo does not remove one character at a time. A step also ends after a
- * pause, and any change that is not a single character starts a new step.
- */
 public final class TextHistory {
 
-    /** The text of a field and where its cursor was. */
     public static final class State {
         public final String text;
         public final int selectionStart;
@@ -29,9 +23,7 @@ public final class TextHistory {
         }
     }
 
-    /** Typing pauses longer than this start a new step. */
     static final long GROUP_MILLIS = 1500;
-    /** Steps kept for undo. The oldest are dropped first. */
     static final int MAX_STEPS = 200;
 
     private final List<State> undoSteps = new ArrayList<>();
@@ -44,7 +36,6 @@ public final class TextHistory {
         this.current = new State(text, text.length(), text.length());
     }
 
-    /** Clears both stacks and starts again from this text, for example after a note is loaded. */
     public void reset(final String text, final int selectionStart, final int selectionEnd) {
         undoSteps.clear();
         redoSteps.clear();
@@ -52,7 +43,6 @@ public final class TextHistory {
         grouping = false;
     }
 
-    /** Records the field after a change made by the user. */
     public void edited(final String text, final int selectionStart, final int selectionEnd, final long now) {
         if (text.equals(current.text)) {
             current = new State(text, selectionStart, selectionEnd);
@@ -80,7 +70,6 @@ public final class TextHistory {
         return !redoSteps.isEmpty();
     }
 
-    /** Steps back. Returns the state to show, or null when there is nothing to undo. */
     public State undo() {
         if (undoSteps.isEmpty()) {
             return null;
@@ -91,7 +80,6 @@ public final class TextHistory {
         return current;
     }
 
-    /** Steps forward again. Returns the state to show, or null when there is nothing to redo. */
     public State redo() {
         if (redoSteps.isEmpty()) {
             return null;

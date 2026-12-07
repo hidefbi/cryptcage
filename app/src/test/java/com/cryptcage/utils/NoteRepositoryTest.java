@@ -38,7 +38,6 @@ public class NoteRepositoryTest {
         return "correct horse battery".toCharArray();
     }
 
-    /** Text with several multi-byte characters, long enough to need more than one block. */
     private static String longText(final int repeats) {
         final StringBuilder out = new StringBuilder();
         for (int i = 0; i < repeats; i++) {

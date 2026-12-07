@@ -20,15 +20,10 @@ import java.util.TreeSet;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-/**
- * Chooses the entries for an export and writes them as a ZIP archive.
- * Every export is a ZIP, including exports of a single item.
- */
 public final class ZipExport {
 
     public static final String MANIFEST_NAME = "cryptcage-manifest.json";
 
-    /** One file inside the archive. */
     public static final class Entry {
         public final String name;
         public final byte[] bytes;
@@ -39,7 +34,6 @@ public final class ZipExport {
         }
     }
 
-    /** One row of the manifest, describing an exported note or file. */
     public static final class Record {
         public final long id;
         public final String title;
@@ -59,7 +53,6 @@ public final class ZipExport {
         }
     }
 
-    /** The entries and manifest rows for one export. */
     public static final class Plan {
         public final List<Entry> entries;
         public final List<Record> records;
@@ -73,10 +66,6 @@ public final class ZipExport {
     private ZipExport() {
     }
 
-    /**
-     * Builds the plan for the given entry ids, in id order. Every id must exist: the ids come
-     * from the list, so a missing one means the vault changed underneath the export.
-     */
     public static Plan collect(final VaultSession vault, final Collection<Long> ids) throws VaultException {
         final List<Entry> entries = new ArrayList<>();
         final List<Record> records = new ArrayList<>();
@@ -96,7 +85,6 @@ public final class ZipExport {
         return new Plan(entries, records);
     }
 
-    /** Writes a ZIP without a password. */
     public static void writePlain(final File out, final Plan plan) throws IOException {
         final ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(out));
         try {
@@ -113,7 +101,6 @@ public final class ZipExport {
         }
     }
 
-    /** The manifest as UTF-8 JSON. */
     public static byte[] manifest(final List<Record> records, final boolean encrypted) {
         final StringBuilder json = new StringBuilder();
         json.append("{\n  \"format\": \"cryptcage-export\",\n  \"version\": 1,\n  \"encrypted\": ")
@@ -179,7 +166,6 @@ public final class ZipExport {
         return (base == null ? "untitled" : base) + ".txt";
     }
 
-    /** Adds a counter when two entries would have the same name (compared without case). */
     static String unique(final Set<String> used, final String name) {
         if (used.add(name.toLowerCase(Locale.ROOT))) {
             return name;

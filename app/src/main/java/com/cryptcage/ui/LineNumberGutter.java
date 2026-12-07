@@ -17,11 +17,6 @@ import android.widget.EditText;
 
 import com.cryptcage.utils.TextStats;
 
-/**
- * Line numbers beside the note body. A number goes on the first wrapped line of each real line,
- * so a long line that wraps keeps one number. The gutter sits in the same scroll view as the
- * field, so the two scroll together.
- */
 public class LineNumberGutter extends View {
 
     private static final float PADDING_DP = 10f;
@@ -42,7 +37,6 @@ public class LineNumberGutter extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
-    /** The field whose lines are numbered. Call once, before the field is shown. */
     public void setSource(final EditText field) {
         source = field;
         paint.setTextSize(field.getTextSize() * 0.7f);
@@ -51,7 +45,6 @@ public class LineNumberGutter extends View {
                 invalidate());
     }
 
-    /** Called when the line count changes. Hides the gutter above the limit. */
     public void setLineCount(final int lines) {
         digits = String.valueOf(lines).length();
         setVisibility(TextStats.showsGutter(lines) ? VISIBLE : GONE);

@@ -27,10 +27,6 @@ import com.cryptcage.R;
 import com.cryptcage.app.Tasks;
 import com.cryptcage.utils.PinRules;
 
-/**
- * Asks for the PIN in one of three cases: setting it up, unlocking a vault, or saving a vault's
- * password under the PIN the first time that vault is opened.
- */
 public class PinDialogFragment extends DialogFragment {
 
     public static final int MODE_SETUP = 0;
@@ -38,10 +34,8 @@ public class PinDialogFragment extends DialogFragment {
     public static final int MODE_REGISTER = 2;
 
     public interface Callback {
-        /** UNLOCK passes the master password. SETUP and REGISTER pass null. */
         void onPinFinished(int mode, String vault, char[] password);
 
-        /** The dialog closed without finishing. usePassword is true when the user chose the master password. */
         void onPinDismissed(int mode, String vault, boolean usePassword);
     }
 
@@ -142,7 +136,6 @@ public class PinDialogFragment extends DialogFragment {
         });
     }
 
-    /** Runs on the background thread: the PIN key is slow to derive on purpose. */
     private static Outcome run(final Context app, final int mode, final String vault, final char[] pin) {
         try {
             if (mode == MODE_SETUP) {
@@ -184,7 +177,6 @@ public class PinDialogFragment extends DialogFragment {
         }
     }
 
-    /** Saves or reads the vault's password with a PIN key that has already been checked. */
     private static Outcome unlockWith(final Context app, final int mode, final String vault, final byte[] key)
             throws GeneralSecurityException {
         if (mode == MODE_REGISTER) {
@@ -203,7 +195,6 @@ public class PinDialogFragment extends DialogFragment {
         return password == null ? Outcome.of(Result.FAILED, null, 0) : Outcome.of(Result.DONE, password, 0);
     }
 
-    /** Disables the buttons while the PIN is checked, so a second tap does not start another check. */
     private void setBusy(final boolean busy) {
         final AlertDialog dialog = (AlertDialog) getDialog();
         if (dialog != null) {

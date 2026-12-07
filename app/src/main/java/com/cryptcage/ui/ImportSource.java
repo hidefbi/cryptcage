@@ -17,13 +17,11 @@ import android.provider.OpenableColumns;
 
 import com.cryptcage.utils.FileKinds;
 
-/** Reads the files that the user picks for import. */
 final class ImportSource {
 
     private ImportSource() {
     }
 
-    /** The display name the provider gives for the picked file, or null if it has none. */
     static String displayName(final ContentResolver resolver, final Uri uri) {
         try (Cursor cursor = resolver.query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (cursor != null && cursor.moveToFirst()) {
@@ -35,7 +33,6 @@ final class ImportSource {
         return null;
     }
 
-    /** Reads the whole stream, or returns null when it is larger than the single-file limit. */
     static byte[] readLimited(final ContentResolver resolver, final Uri uri) throws IOException {
         final InputStream in = resolver.openInputStream(uri);
         if (in == null) {

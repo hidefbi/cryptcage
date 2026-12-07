@@ -18,10 +18,6 @@ import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
-/**
- * Primitives used by the vault file format: PBKDF2-HMAC-SHA256 for the key,
- * AES-256-GCM for the data.
- */
 final class Cryptox {
 
     static final int KEY_BYTES = 32;
@@ -43,10 +39,6 @@ final class Cryptox {
         return out;
     }
 
-    /**
-     * PBKDF2 written on top of HmacSHA256 so the password bytes are always UTF-8,
-     * whichever crypto provider the device uses.
-     */
     static byte[] pbkdf2Sha256(final char[] password, final byte[] salt, final int iterations)
             throws GeneralSecurityException {
         final byte[] passwordBytes = toUtf8(password);
@@ -83,7 +75,6 @@ final class Cryptox {
         return out;
     }
 
-    /** AES-256-GCM. The result is the nonce followed by the ciphertext and the tag. */
     static byte[] seal(final byte[] key, final byte[] aad, final byte[] plain) throws GeneralSecurityException {
         final byte[] nonce = randomBytes(NONCE_BYTES);
         final Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -96,7 +87,6 @@ final class Cryptox {
         return out;
     }
 
-    /** Input is the nonce followed by the ciphertext and the tag. Throws if the tag does not match. */
     static byte[] open(final byte[] key, final byte[] aad, final byte[] nonceAndBody) throws GeneralSecurityException {
         final byte[] nonce = Arrays.copyOfRange(nonceAndBody, 0, NONCE_BYTES);
         final byte[] body = Arrays.copyOfRange(nonceAndBody, NONCE_BYTES, nonceAndBody.length);

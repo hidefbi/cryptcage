@@ -6,11 +6,6 @@
  */
 package com.cryptcage.utils;
 
-/**
- * A live reading of a password while it is typed. The levels follow {@link PasswordPolicy}: level
- * 3 and 4 are the ones the policy accepts, and levels 1 and 2 are not. The hint says what would
- * make the password better.
- */
 public final class PasswordStrength {
 
     public enum Hint {
@@ -21,14 +16,11 @@ public final class PasswordStrength {
         LONGER
     }
 
-    /** Length from which a password is reported as strong. */
     private static final int STRONG_LENGTH = 16;
 
     public static final class Reading {
-        /** 0 for an empty field, 1 to 4 otherwise. */
         public final int level;
         public final Hint hint;
-        /** Characters still missing before the minimum length, used with {@link Hint#SHORT}. */
         public final int missing;
 
         Reading(final int level, final Hint hint, final int missing) {

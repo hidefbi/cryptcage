@@ -13,7 +13,6 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Unsaved text of one note being edited. It is encoded, then sealed by the vault before it is stored. */
 public final class Draft {
 
     private static final int VERSION = 1;
@@ -42,7 +41,6 @@ public final class Draft {
         return bytes.toByteArray();
     }
 
-    /** Reads a draft made by {@link #encode}. Throws IOException for anything it does not recognise. */
     public static Draft decode(final byte[] data) throws IOException {
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(data))) {
             if (in.readUnsignedByte() != VERSION) {

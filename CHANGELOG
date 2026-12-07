@@ -1,77 +1,75 @@
 Unreleased
-* The title sits in a small card, and the tags sit in a small box with the plus button on the right. The status bar matches the editor background.
-* The note editor has a bottom bar with the counts and an Edit / Preview switch. Preview is no longer in the menu.
-* The note body fills the screen down to the bottom bar. The title and tags sit in one card.
-* The note list header reaches up under the status bar, so the clock and the icons sit on its colour.
-* The status bar colour is set on the window before Android 15, and painted over the bar from Android 15 on. Notches and cutouts are padded too.
-* The status bar takes the colour at the top of each screen, so it matches the header of the note list and the palette in use.
-* The tags of a note are chips that can be removed. Type a comma or press Done to add a tag.
-* The note body sits in one rounded panel, with the line numbers inside it, on the same left edge as the title.
-* The note editor has a preview for a little Markdown: headings, bold, italic, code, lists, quotes and dividers. Links show as plain text, and the note stays plain text.
-* The note editor has a focus mode from the menu. It hides the toolbar and tags, and a button at the top right turns it off.
-* The note editor shows the character and line count, with line numbers beside the text. The line numbers are hidden above 20,000 lines.
-* The note editor has undo all. It goes back to the title, tags and body from when editing started, and it asks first.
-* Drafts are saved half a second after each change instead of two seconds.
-* Locking saves the note being edited as a draft before the vault closes, so the last edit is not lost.
-* If a draft cannot be saved, a message says so once, until a save works again.
-* PDF files are decrypted in pieces when they are opened, so a large file needs less memory.
-* A very large page is shown smaller. A page that cannot be drawn shows a message instead of stopping the viewer.
-* Store listing for F-Droid is in fastlane/, with an icon and screenshots. README has a screenshot.
-* BUILD.md has the full command-line steps for macOS and Linux, with common errors.
+* The title is in a small card. Tags sit in a small box, with the plus button on the right.
+* The editor has a bottom bar with the counts and an Edit / Preview switch. Preview is no longer in the menu.
+* The body fills the screen down to the bottom bar, in one rounded panel with line numbers.
+* The status bar matches the top color of each screen, and the note list header reaches under it.
+* Before Android 15 the status bar color is set on the window. From 15 on it's painted over the bar. Notches and cutouts are padded.
+* Tags are chips you can remove. Type a comma or press Done to add one.
+* Markdown preview: headings, bold, italic, code, lists, quotes and dividers. Links show as plain text.
+* Focus mode from the menu hides the toolbar and tags. A button at the top right turns it off.
+* Character and line counts, with line numbers. Line numbers hide above 20,000 lines.
+* Undo all goes back to the start of the edit, after a confirmation.
+* Drafts save half a second after a change, not two seconds.
+* Locking saves the note being edited as a draft first.
+* A failed draft save shows one message, until a save works again.
+* PDFs are decrypted in pieces, so big files need less memory. Very big pages show smaller.
+* The F-Droid listing is in fastlane/. BUILD.md has the command-line steps.
+* Comments in the source are shorter. The app works the same.
 
 2.4.1 (versionCode 27)
-* Export has four options again: plain ZIP, 7-Zip, an AES-encrypted ZIP, and the encrypted CryptCage file. The two unencrypted ones say so in their labels.
-* The encrypted ZIP does not show the names of the files inside. They are listed in an encrypted manifest, and the entries are named item-0001 and so on.
-* A release build without the signing values warns that the APK is unsigned. `-PrequireSigning=true` makes it fail instead.
-* When a vault closes, the decrypted titles and the saved index are dropped from memory too.
-* Screens are drawn behind the status and navigation bars and keep their content clear of them, so the top and bottom of a screen are no longer cut off on Android 15 and newer.
-* The keyboard pushes the note editor up through the window insets instead of the window resizing.
-* The start screen, Settings and the file viewer use a toolbar in the layout, like the other screens, instead of the system action bar.
-* zip4j is back in the build for the encrypted ZIP export.
-* The docs (README, FAQs, SECURITY, Privacy, BUILD, NOTICE) match the current format, settings and export options.
+* Export has four options again: plain ZIP, 7-Zip, AES-encrypted ZIP, and the encrypted CryptCage file. The unencrypted ones say so in their labels.
+* The encrypted ZIP hides the file names. They go in an encrypted manifest, and the entries are named item-0001 and so on.
+* A release build without signing values warns that the APK is unsigned. `-PrequireSigning=true` makes it fail.
+* Closing a vault drops the decrypted titles and the saved index from memory too.
+* Screens draw behind the status and navigation bars, so the top and bottom aren't cut off on Android 15 and newer.
+* The keyboard pushes the note editor up through the window insets, instead of the window resizing.
+* The start screen, Settings and the file viewer use a toolbar in the layout, like the other screens.
+* zip4j is back for the encrypted ZIP export.
+* The docs match the current format, settings and export options.
 
 2.3 (versionCode 26)
-* Whole-vault backup: the note list menu has a new "Back up database" item. It saves a copy of the vault file, encrypted with the same master password. Import the copy to restore it. The backup is checked after it is written.
-* Notes with unsaved edits are not in the backup, and the app asks before it goes on.
-* New passwords and export passwords are refused when they are common words or follow an obvious pattern (repeated characters, runs such as 1234, keyboard rows). The mixed-kinds rule is removed; length is still at least 12 characters.
-* Older copies of a vault are refused instead of opened. A damaged header is reported as damaged, not replaced by an older one.
+* Whole-vault backup from the note list menu. The copy is encrypted with the same master password, and it's checked after it's written. Import it to restore.
+* Notes with unsaved edits aren't in the backup, and the app asks before it goes on.
+* New and export passwords are refused when they're common words or follow an obvious pattern. The mixed-kinds rule is gone. Length is still at least 12.
+* Older copies of a vault are refused. A damaged header is reported as damaged, not swapped for an older one.
 * The clipboard is cleared only when it still holds the copy the app made.
 * Note fields ask the keyboard not to suggest or learn words.
 * Plain ZIP and 7z exports ask for confirmation first.
 * Leftover plain copies from an interrupted view or export are removed at launch.
-* The PIN uses 600,000 rounds, the same as the master password. An older PIN is upgraded the next time it unlocks.
-* The encrypted export is now a CryptCage vault file, with names and contents encrypted. The old encrypted ZIP is no longer written. zip4j is removed.
+* The PIN uses 600,000 rounds, same as the master password. An older PIN upgrades the next time it unlocks.
+* The encrypted export is a CryptCage vault file, with names and contents encrypted. The old encrypted ZIP is no longer written, and zip4j is removed.
 * A vault made with fewer PBKDF2 rounds is rekeyed to the current count the first time it opens.
-* When a new fingerprint is enrolled, the saved fingerprint copies are cleared, because they cannot be read any more.
-* A single file can be up to 100 MB now (it was 8 MB).
+* When a new fingerprint is enrolled, the saved fingerprint copies are cleared, because they can't be read any more.
+* A single file can be up to 100 MB now. It was 8 MB.
+
 2.2 (versionCode 25)
-* The olive colour theme is the default now. The unlocked screen has a new header, a search field and filter chips for all items, notes and files.
-* The settings rows are grouped into cards under their section titles.
-* A read-only entry can no longer be duplicated or copied to the clipboard. It can still be viewed, shared and exported.
-* The toolbar of the unlocked screen only shows the settings icon. The sort option and the alphabetical order are removed. Dragging an entry still sets the manual order.
+* Olive is the default color theme. The unlocked screen has a new header, a search field, and filter chips for all items, notes and files.
+* Settings rows are grouped into cards under their section titles.
+* A read-only entry can't be duplicated or copied to the clipboard. It can still be viewed, shared and exported.
+* The unlocked toolbar only shows the settings icon. Sort and alphabetical order are gone. Dragging still sets the manual order.
 * New launcher icon and in-app logo.
-* The About screen has links to check for updates, to the source code and to the issue tracker.
-* Fixed a crash when About was opened from the settings.
-* Removed the reader for first-release (1.x) files. Open them with 2.0 or 2.1 before updating.
-* Removed the option to hide entry names in encrypted exports. Names are kept as they are.
+* The About screen links to updates, the source code and the issue tracker.
+* Fixed a crash when About was opened from Settings.
+* Removed the reader for 1.x files. Open them with 2.0 or 2.1 before you update.
+* Removed the option to hide entry names in encrypted exports. Names are kept.
 * Encrypted exports are read back and compared with the source data before the file is kept.
 
 2.0 (versionCode 23)
-* Security: new vault format (v2). AES-256-GCM replaces AES-128-CBC, so any change to the file is detected. PBKDF2-HMAC-SHA256 with 600,000 iterations replaces PBKDF2-HMAC-SHA1 with 1,024 iterations.
-* Security: databases from 1.x open with the same password and are rewritten in the new format on first open, replacing the old file in place.
+* Security: new vault format (v2). AES-256-GCM replaces AES-128-CBC, so any change to the file is detected. PBKDF2-HMAC-SHA256 at 600,000 iterations replaces PBKDF2-HMAC-SHA1 at 1,024.
+* Security: 1.x databases open with the same password and are rewritten in the new format on first open.
 * Security: notes are no longer stored as Java serialized objects. Opening an old file only accepts the classes a vault can contain.
-* Security: saves are atomic (write to a temporary file, then replace). The old hidden backup copies were removed; they kept copies encrypted with previous passwords.
-* Security: the master password is no longer passed between screens in an Intent. The key is kept in memory only while the vault is open and wiped on lock.
-* Security: password rules for new and changed passwords: at least 12 characters, mixed kinds unless 16 or longer.
-* Security: screenshots and recent-apps previews are blocked. Backups of app data are disabled.
-* Security: the app no longer needs storage permission. Databases live in the app's private storage; use Export and Import to move them.
-* Security: the vault locks automatically one minute after the app leaves the foreground.
-* Fix: editing the only note of a tag while filtered by that tag no longer crashes and no longer loses the edit.
-* Fix: tags can be separated by the Chinese comma as well as the English comma.
-* Fix: Chinese strings are used for Simplified Chinese locales, including zh-Hans regions. Remaining hard-coded text now comes from resources.
-* Fix: the search screen is part of the main list; the separate exported search activity was removed.
+* Security: saves are atomic (write a temp file, then replace). The hidden backup copies were removed, since they kept copies under old passwords.
+* Security: the master password is no longer passed between screens in an Intent. The key lives in memory while the vault is open, and it's wiped on lock.
+* Security: new passwords must be at least 12 characters, mixed kinds unless 16 or longer.
+* Security: screenshots and recent-apps previews are blocked. App data backups are disabled.
+* Security: no storage permission. Databases live in the private storage. Use Export and Import to move them.
+* Security: the vault locks one minute after the app leaves the foreground.
+* Fix: editing the only note of a tag while filtered by that tag no longer crashes or loses the edit.
+* Fix: tags can be separated by the Chinese comma as well as the English one.
+* Fix: Simplified Chinese locales use Chinese strings, including zh-Hans regions. Remaining hard-coded text now comes from resources.
+* Fix: search is part of the main list. The separate search activity is gone.
 * Change: targetSdk 34, minSdk 21, AndroidX libraries, Android Gradle Plugin 8.5.
-* Change: the PRNG compatibility patch was removed; the system SecureRandom is used.
+* Change: the PRNG compatibility patch is gone. The system SecureRandom is used.
 
 1.44
 * Add support to wider aspect ratio

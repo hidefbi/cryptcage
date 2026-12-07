@@ -12,13 +12,8 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/**
- * The file types that the list and the reader treat specially: OpenVPN profiles,
- * generic .conf files, PDF documents and plain text. Other types are described by {@link FileTypes}.
- */
 public final class FileKinds {
 
-    /** Largest single file that can be stored. */
     public static final long MAX_FILE_BYTES = 100L * 1024 * 1024;
 
     public enum Type {
@@ -31,7 +26,6 @@ public final class FileKinds {
     private FileKinds() {
     }
 
-    /** The type for a file name, judged by its extension. Null if the name is not one of these types. */
     public static Type typeOf(final String fileName) {
         if (fileName == null) {
             return null;
@@ -54,10 +48,6 @@ public final class FileKinds {
         }
     }
 
-    /**
-     * Strict UTF-8 check. Text containing a NUL byte is treated as binary,
-     * because such a file cannot be shown or edited as text.
-     */
     public static boolean isUtf8Text(final byte[] data) {
         for (byte b : data) {
             if (b == 0) {

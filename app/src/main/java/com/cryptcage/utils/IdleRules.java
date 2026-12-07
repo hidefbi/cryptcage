@@ -6,21 +6,15 @@
  */
 package com.cryptcage.utils;
 
-/**
- * When the vault locks after it has been left alone. A timeout of zero means it never locks for
- * idleness; the screen-off lock still applies.
- */
 public final class IdleRules {
 
     private IdleRules() {
     }
 
-    /** True when the timeout is set and the time without any touch has reached it. */
     public static boolean isExpired(final long idleMs, final long timeoutMs) {
         return timeoutMs > 0 && idleMs >= timeoutMs;
     }
 
-    /** How long is left before the timeout, never below zero. Zero when the timeout is off. */
     public static long remaining(final long idleMs, final long timeoutMs) {
         if (timeoutMs <= 0) {
             return 0;

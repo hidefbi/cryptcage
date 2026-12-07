@@ -19,7 +19,6 @@ import androidx.fragment.app.DialogFragment;
 
 import com.cryptcage.R;
 
-/** Asks for the password of an existing vault. */
 public class InsertPasswordDialogFragment extends DialogFragment {
 
     public interface Callback {
@@ -35,7 +34,6 @@ public class InsertPasswordDialogFragment extends DialogFragment {
         return newInstance(fileName, R.string.title_password);
     }
 
-    /** The title says which password is asked for, for example the current one when it is changed. */
     public static InsertPasswordDialogFragment newInstance(final String fileName, final int title) {
         final InsertPasswordDialogFragment fragment = new InsertPasswordDialogFragment();
         final Bundle args = new Bundle();

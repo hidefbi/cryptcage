@@ -18,32 +18,17 @@ import android.view.ViewConfiguration;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
-/**
- * Long press and drag for the note list.
- *
- * A press that stays in place for the long-press time opens the menu for its row, and the row is
- * shown darker. Moving the finger after that closes the menu and drags the row. The dragged card
- * follows the finger, and the other rows step aside, up or down, once the finger passes their
- * middle. The new order is saved when the finger lifts. Short presses, and presses that move
- * before the menu opens, are left to the rows and to the list's scrolling.
- */
 final class NoteGestures implements RecyclerView.OnItemTouchListener {
 
-    /** What the list asks of the screen. */
     interface Host {
-        /** True when a long press may open the menu. */
         boolean menuAllowed();
 
-        /** True when the row may be dragged right now. */
         boolean dragAllowed();
 
-        /** Shows the menu for a row. The coordinates are relative to the list. */
         void showMenu(long id, View row, float x, float y);
 
-        /** Closes the menu without running the listener that clears the highlight. */
         void dismissMenu();
 
-        /** Called after a drag that moved rows. The ids are in the shown order. */
         void orderChanged(List<Long> ids);
     }
 
@@ -154,7 +139,6 @@ final class NoteGestures implements RecyclerView.OnItemTouchListener {
         // Nothing to do: the list is not nested in another scrolling view.
     }
 
-    /** Called when the menu closes by itself: a tap outside it or a menu row. */
     void menuClosed() {
         if (phase == Phase.DRAG) {
             return;
@@ -165,7 +149,6 @@ final class NoteGestures implements RecyclerView.OnItemTouchListener {
         adapter.clearPressed();
     }
 
-    /** Stops a press that is in progress, for example when the screen goes to the background. */
     void cancel() {
         if (phase == Phase.DRAG) {
             endDrag();
@@ -174,7 +157,6 @@ final class NoteGestures implements RecyclerView.OnItemTouchListener {
         reset();
     }
 
-    /** Runs when the press has lasted the long-press time without moving far. */
     private void openMenuNow() {
         if (phase != Phase.PRESSED || row == null || !host.menuAllowed()) {
             return;
@@ -189,7 +171,6 @@ final class NoteGestures implements RecyclerView.OnItemTouchListener {
         host.showMenu(id, row, downX, downY);
     }
 
-    /** True while this class handles the touch, so the card does not also receive it. */
     private boolean isOwning() {
         return phase == Phase.MENU || phase == Phase.DRAG || phase == Phase.IGNORE;
     }
@@ -213,11 +194,6 @@ final class NoteGestures implements RecyclerView.OnItemTouchListener {
         list.setItemAnimator(null);
     }
 
-    /**
-     * Puts the dragged card under the finger and steps the other rows once the finger passes
-     * them, upward or downward. The dragged row itself is left out of the search, because its
-     * translated position would otherwise hide the row above it.
-     */
     private void dragTo(final MotionEvent e) {
         lastY = e.getY();
         row.setTranslationY(lastY - grabOffset - row.getTop());
@@ -245,7 +221,6 @@ final class NoteGestures implements RecyclerView.OnItemTouchListener {
         }
     }
 
-    /** The row whose layout bounds contain this height, other than the dragged row. */
     private View rowUnder(final float y) {
         for (int i = 0; i < list.getChildCount(); i++) {
             final View child = list.getChildAt(i);
@@ -256,7 +231,6 @@ final class NoteGestures implements RecyclerView.OnItemTouchListener {
         return null;
     }
 
-    /** Runs when the layout moves the dragged row. Its offset is set again so it stays under the finger. */
     private void keepUnderFinger(final View view, final int left, final int top, final int right,
                                  final int bottom, final int oldLeft, final int oldTop, final int oldRight,
                                  final int oldBottom) {

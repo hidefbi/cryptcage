@@ -11,7 +11,6 @@ import android.content.SharedPreferences;
 
 import com.cryptcage.utils.GenerationGuard;
 
-/** Keeps the newest vault generation seen per file, in its own preferences, outside the vault. */
 public final class VaultGenerations implements GenerationGuard {
 
     private static final String PREFS = "vault_generations";

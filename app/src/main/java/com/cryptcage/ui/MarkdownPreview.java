@@ -23,7 +23,6 @@ import com.cryptcage.utils.MarkdownParser;
 import com.cryptcage.utils.MarkdownParser.Block;
 import com.cryptcage.utils.MarkdownParser.Run;
 
-/** Turns the parsed blocks of a note into styled text for the preview. */
 final class MarkdownPreview {
 
     private static final float[] HEADING_SIZES = {1.6f, 1.4f, 1.25f, 1.1f, 1f, 1f};

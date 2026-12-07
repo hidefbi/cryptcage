@@ -26,14 +26,12 @@ import com.cryptcage.R;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
 
-/** Cards of the note list. A stored file shows its type icon, a starred note shows a star. */
 final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
 
     interface Listener {
         void onClick(long id);
     }
 
-    /** One row. The type is null for a note, and set for a stored file. */
     static final class Item {
         final long id;
         final String title;
@@ -55,7 +53,6 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
         }
     }
 
-    /** Alpha of the on-surface colour laid over a row that is pressed or dragged (about 18%). */
     private static final int PRESSED_ALPHA = 0x2E;
 
     private final List<Item> items = new ArrayList<>();
@@ -72,7 +69,6 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
         notifyDataSetChanged();
     }
 
-    /** The file type of the shown row with this id, or null for a note. Reads no vault data. */
     FileKinds.Type typeOf(final long id) {
         for (final Item item : items) {
             if (item.id == id) {
@@ -82,7 +78,6 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
         return null;
     }
 
-    /** Ids in the order they are shown. */
     List<Long> idsInOrder() {
         final List<Long> ids = new ArrayList<>(items.size());
         for (final Item item : items) {
@@ -91,7 +86,6 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
         return ids;
     }
 
-    /** The id of the row at this position, or -1 when the position is out of range. */
     long idAt(final int position) {
         if (position < 0 || position >= items.size()) {
             return -1;
@@ -99,7 +93,6 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
         return items.get(position).id;
     }
 
-    /** Shows the row with this id as pressed, darker than the other rows. Pass -1 to clear it. */
     void setPressed(final long id) {
         if (pressedId == id) {
             return;
@@ -126,7 +119,6 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
         }
     }
 
-    /** Moves a row while a drag is running. The rows change only on the screen until the drop. */
     void move(final int from, final int to) {
         Collections.swap(items, from, to);
         notifyItemMoved(from, to);
@@ -185,11 +177,6 @@ final class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.Holder> {
         return items.size();
     }
 
-    /**
-     * The card colour. A selected row uses the primary colour. A pressed or dragged row is the
-     * surface with the on-surface colour laid over it, so it is darker on light themes and still
-     * stands out on dark ones.
-     */
     private int backgroundFor(final View view, final Item item) {
         if (item.selected) {
             return MaterialColors.getColor(view, androidx.appcompat.R.attr.colorPrimary);

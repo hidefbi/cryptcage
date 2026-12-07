@@ -12,11 +12,6 @@ import android.os.Looper;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Two threads only: one worker that does every file and key operation in order,
- * and the main thread for UI work. Running all vault I/O on one thread keeps
- * saves from overlapping and makes locking safe (see {@link App#lock()}).
- */
 public final class Tasks {
 
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();

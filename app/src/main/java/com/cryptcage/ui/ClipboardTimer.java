@@ -22,14 +22,6 @@ import androidx.preference.PreferenceManager;
 
 import com.cryptcage.R;
 
-/**
- * Clears text copied inside CryptCage after the time set in the settings.
- *
- * Any copy made while CryptCage is in front starts the timer, whether it comes from the note menu or
- * from selecting text and copying it. Every copy gets its own identifier, and the clear only applies
- * to the identifier that is still stored, so an older timer cannot clear a newer copy. If the time
- * passes while the app is in the background, the clear is done when an activity starts again.
- */
 final class ClipboardTimer {
 
     static final String KEY_SECONDS = "pref_clipboardTimeout";
@@ -55,21 +47,15 @@ final class ClipboardTimer {
         return Math.max(0, Math.min(value, MAX_SECONDS));
     }
 
-    /** Saves the timeout in seconds, capped at the maximum. */
     static void save(final Context context, final int total) {
         PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext())
                 .edit().putInt(KEY_SECONDS, Math.max(0, Math.min(total, MAX_SECONDS))).apply();
     }
 
-    /** Shows a time as hours:minutes:seconds. */
     static String format(final int total) {
         return String.format(Locale.ROOT, "%d:%02d:%02d", total / 3600, total % 3600 / 60, total % 60);
     }
 
-    /**
-     * Listens for clipboard changes once. A change made while CryptCage is in front starts the timer,
-     * which covers copies from the note menu and from selected text.
-     */
     static void install(final Context context) {
         if (installed) {
             return;
@@ -82,7 +68,6 @@ final class ClipboardTimer {
         }
     }
 
-    /** Called by the activities when they come to the front and when they leave it. */
     static void setForeground(final boolean value) {
         foreground = value;
     }
@@ -95,7 +80,6 @@ final class ClipboardTimer {
         startTimer(appContext);
     }
 
-    /** Copies the text from the note menu. The change listener starts the timer as well. */
     static void copy(final Context context, final String text) {
         final Context app = context.getApplicationContext();
         final ClipboardManager clipboard = (ClipboardManager) app.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -106,7 +90,6 @@ final class ClipboardTimer {
         startTimer(app);
     }
 
-    /** Starts a new timer with a new identifier. A later copy replaces the earlier timer. */
     private static void startTimer(final Context app) {
         cancelPending();
         final int seconds = seconds(app);
@@ -124,7 +107,6 @@ final class ClipboardTimer {
         HANDLER.postDelayed(pending, seconds * 1000L);
     }
 
-    /** Clears the clipboard if the time of the last copy has passed. Called when an activity starts. */
     static void clearIfExpired(final Context context) {
         final Context app = context.getApplicationContext();
         final SharedPreferences prefs = prefs(app);

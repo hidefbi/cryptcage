@@ -15,7 +15,6 @@ import androidx.fragment.app.Fragment;
 
 import com.cryptcage.R;
 
-/** One note on a phone. Wide screens show the same NoteFragment beside the list instead. */
 public class NoteActivity extends SecureActivity implements NoteFragment.Listener {
 
     private ExportFlow exportFlow;
@@ -53,7 +52,6 @@ public class NoteActivity extends SecureActivity implements NoteFragment.Listene
         redirectIfLocked();
     }
 
-    /** The note screen has no coloured header, so the status bar takes the page colour. */
     @Override
     protected boolean statusBarFollowsBackground() {
         return true;

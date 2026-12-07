@@ -18,10 +18,8 @@ import android.widget.TextView;
 
 import com.cryptcage.R;
 
-/** The menu that opens on a long press of a note row. */
 final class NoteMenu {
 
-    /** What a menu row does. The menu closes before the action runs. */
     interface Actions {
         void select(long id);
 
@@ -39,10 +37,6 @@ final class NoteMenu {
     private NoteMenu() {
     }
 
-    /**
-     * Shows the menu near the touch point. The coordinates are relative to the parent view.
-     * A read-only note shows the writable row and no copy or delete row.
-     */
     static PopupWindow show(final Context context, final View parent, final long id, final boolean readOnly,
                             final float x, final float y, final Actions actions, final Runnable onClosed) {
         final View content = LayoutInflater.from(context).inflate(R.layout.popup_note_menu, null);

@@ -12,12 +12,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-/**
- * Keeps a screen's content clear of the status bar, the navigation bar and the keyboard. The
- * window is drawn edge to edge, so the space for those bars is added as padding on the root view.
- * The root must not have padding of its own, because this replaces it. A header can instead
- * reach up under the status bar, which pads only that header on top.
- */
 final class SystemBars {
 
     private SystemBars() {
@@ -27,10 +21,6 @@ final class SystemBars {
         fit(root, null);
     }
 
-    /**
-     * As {@link #fit(View)}. If a header is given, it takes the top inset itself and the root
-     * gets no top padding, so the header's colour fills the status bar area.
-     */
     static void fit(final View root, final View header) {
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             // The larger of the system bars and any notch or cutout, on every side.

@@ -23,22 +23,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 
-/**
- * Notes and attached files on top of {@link BlockStore}.
- *
- * The index (titles, tags, flags and the list of blocks per entry) is small and is kept in
- * memory. Note bodies and file contents are split into blocks and read only when asked for.
- * Changes become durable only when {@link #commit()} is called.
- */
 final class NoteRepository implements AutoCloseable {
 
-    /** Total size of titles, tags, names, bodies and file contents. */
     static final long CONTENT_LIMIT = 1L << 30;
 
-    /** Unused bytes below this amount are not worth a rewrite. */
     static final long COMPACT_MIN_WASTE = 64L << 20;
 
-    /** Version 2 adds the manual order of each entry. Version 1 indexes are still read. */
     private static final int INDEX_VERSION = 2;
     private static final int INDEX_VERSION_WITHOUT_ORDER = 1;
     private static final int MAX_STRING_BYTES = 1 << 20;
@@ -50,7 +40,6 @@ final class NoteRepository implements AutoCloseable {
     static final int KIND_NOTE = 0;
     static final int KIND_FILE = 1;
 
-    /** One note or file. The block list is what holds the bulk data. */
     static final class Entry {
         final long id;
         final int kind;
@@ -59,7 +48,6 @@ final class NoteRepository implements AutoCloseable {
         String fileName;
         boolean starred;
         boolean readOnly;
-        /** Position in the manual order. Entries are listed by this value when it is used. */
         long order;
         long size;
         long[] blocks;
@@ -84,7 +72,6 @@ final class NoteRepository implements AutoCloseable {
     private long nextBlock = 1;
     private long limit = CONTENT_LIMIT;
 
-    /** Encrypts a draft so it can be kept on the device outside the vault. */
     byte[] sealDraft(final byte[] plain) throws StoreException {
         return store.sealOutside(DRAFT_LABEL, plain);
     }
@@ -93,12 +80,10 @@ final class NoteRepository implements AutoCloseable {
         return store.openOutside(DRAFT_LABEL, sealed);
     }
 
-    /** The generation of the file as last read or written. */
     long generation() {
         return store.generation();
     }
 
-    /** The PBKDF2 rounds the file was last keyed with. */
     int iterations() {
         return store.iterations();
     }
@@ -128,10 +113,6 @@ final class NoteRepository implements AutoCloseable {
         return put(null, KIND_NOTE, title, tags, null, bytes(body));
     }
 
-    /**
-     * Makes a copy of an entry under a new title. The copy is placed right after the original
-     * in the manual order, and the other entries keep their relative order.
-     */
     long duplicate(final long id, final String title) throws StoreException {
         final Entry source = find(id);
         final long copyId = source.isFile()
@@ -144,7 +125,6 @@ final class NoteRepository implements AutoCloseable {
         return copyId;
     }
 
-    /** Sets the manual order to the given ids. Entries not in the list keep their relative order after it. */
     void reorder(final List<Long> ids) throws StoreException {
         final List<Entry> ordered = new ArrayList<>();
         final Set<Long> listed = new HashSet<>();
@@ -160,7 +140,6 @@ final class NoteRepository implements AutoCloseable {
         renumber(ordered);
     }
 
-    /** Entries sorted by their manual order, then by id. */
     private List<Entry> orderedEntries() {
         final List<Entry> ordered = new ArrayList<>(entries.values());
         Collections.sort(ordered, new Comparator<Entry>() {
@@ -241,10 +220,6 @@ final class NoteRepository implements AutoCloseable {
         return readBlocks(entry.blocks);
     }
 
-    /**
-     * Writes a file entry to the stream one block at a time, so the whole file is not held in
-     * memory. The bytes are the same ones readFile returns.
-     */
     void copyFile(final long id, final OutputStream out) throws StoreException, IOException {
         final Entry entry = find(id);
         if (!entry.isFile()) {
@@ -259,17 +234,14 @@ final class NoteRepository implements AutoCloseable {
         }
     }
 
-    /** Index data for one entry, or null if there is no such entry. Bodies are not loaded. */
     Entry entry(final long id) {
         return entries.get(id);
     }
 
-    /** All index entries in id order. Bodies are not loaded. */
     List<Entry> list() {
         return new ArrayList<>(entries.values());
     }
 
-    /** Bytes counted against {@link #CONTENT_LIMIT}. */
     long usedBytes() {
         long total = 0;
         for (Entry entry : entries.values()) {
@@ -278,34 +250,28 @@ final class NoteRepository implements AutoCloseable {
         return total;
     }
 
-    /** Number of blocks currently stored, including any not yet committed. */
     int blockCount() {
         return store.blockIds().size();
     }
 
-    /** Saves every change made since the last commit. */
     void commit() throws StoreException {
         store.commit(encodeIndex());
     }
 
-    /** Bytes the file takes up on disk. */
     long fileBytes() throws StoreException {
         return store.fileBytes();
     }
 
-    /** True when unused records take up more than half the file and more than 64 MB. */
     boolean needsCompaction() throws StoreException {
         final long waste = store.fileBytes() - store.liveBytes();
         return waste > COMPACT_MIN_WASTE && waste > store.liveBytes();
     }
 
-    /** Commits pending changes, then rewrites the file without the unused records. */
     void compact() throws StoreException {
         commit();
         store = store.compact();
     }
 
-    /** Commits pending changes, then makes the file open with a new password. */
     void changePassword(final char[] password) throws StoreException {
         commit();
         store = store.rekey(password);
@@ -318,7 +284,6 @@ final class NoteRepository implements AutoCloseable {
         store.close();
     }
 
-    /** Test hook: lowers the content limit so that the limit can be reached in a unit test. */
     void setLimitForTests(final long bytes) {
         this.limit = bytes;
     }
@@ -348,10 +313,6 @@ final class NoteRepository implements AutoCloseable {
         }
     }
 
-    /**
-     * Writes a new entry, or replaces the content of an existing one. Blocks for the new content
-     * are written first, so a failure leaves the old content in place.
-     */
     private long put(final Entry existing, final int kind, final String title, final String tags,
                      final String fileName, final byte[] data) throws StoreException {
         final String cleanTitle = title == null ? "" : title;

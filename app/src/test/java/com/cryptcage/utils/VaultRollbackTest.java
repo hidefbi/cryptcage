@@ -28,7 +28,6 @@ public class VaultRollbackTest {
 
     private static final char[] PASSWORD = "correct horse battery staple 42".toCharArray();
 
-    /** Keeps the records in memory, the same way the app keeps them in preferences. */
     private static final class MemoryGuard implements GenerationGuard {
         final Map<String, Long> records = new HashMap<>();
 
