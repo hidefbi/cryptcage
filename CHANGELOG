@@ -1,6 +1,7 @@
 Unreleased
 
-* A format bar above the text: bold, italic, underline, strikethrough, and left or right alignment. The text shows its style as you edit, and a second tap removes the style. Underline is ++text++, strikethrough is ~~text~~, and right alignment is a :right prefix on the line.
+* A format bar at the bottom: bold, italic, underline, strikethrough, and left or right alignment. The marks are hidden, and a second tap removes the style. Underline is ++text++, strikethrough is ~~text~~, and right alignment is a :right prefix on the line.
+* The Edit / Preview switch moved to the top bar, and the editor resizes when the keyboard opens.
 
 2.5.1 (versionCode 28)
 * The title is in a small card. Tags sit in a small box, with the plus button on the right.

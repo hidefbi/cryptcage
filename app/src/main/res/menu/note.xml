@@ -35,6 +35,11 @@
         app:showAsAction="never"
         android:title="@string/action_focus"/>
     <item
+        android:id="@+id/action_view_mode"
+        app:actionLayout="@layout/view_mode_toggle"
+        app:showAsAction="always"
+        android:title="@string/action_edit"/>
+    <item
         android:id="@+id/action_save"
         android:icon="@drawable/icon_save"
         app:showAsAction="always"

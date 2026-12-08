@@ -33,7 +33,7 @@
             android:name="com.cryptcage.ui.NoteActivity"
             android:exported="false"
             android:theme="@style/AppBaseTheme.NoActionBar"
-            android:windowSoftInputMode="adjustNothing" />
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name="com.cryptcage.ui.SettingsActivity"

@@ -39,7 +39,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
@@ -78,7 +77,6 @@ public class NoteFragment extends Fragment {
     private static final String ARG_NOTE = "note_id";
     private static final String ARG_TWO_PANE = "two_pane";
     private static final String STATE_EDITING = "editing";
-    private static final int MARKER_ALPHA = 0x80;
     private static final String STATE_TITLE = "title";
     private static final String STATE_TAGS = "tags";
     private static final String STATE_BODY = "body";
@@ -207,12 +205,6 @@ public class NoteFragment extends Fragment {
         alignRight = view.findViewById(R.id.fmt_align_right);
         alignLeft.setOnClickListener(v -> alignSelection(false));
         alignRight.setOnClickListener(v -> alignSelection(true));
-        viewToggle = view.findViewById(R.id.view_toggle);
-        viewToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                setPreview(checkedId == R.id.view_preview);
-            }
-        });
         editGroup.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitBodyToScreen());
         bodyRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitBodyToScreen());
         previewView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitBodyToScreen());
@@ -253,6 +245,12 @@ public class NoteFragment extends Fragment {
         });
 
         toolbar.inflateMenu(R.menu.note);
+        viewToggle = (MaterialButtonToggleGroup) toolbar.getMenu().findItem(R.id.action_view_mode).getActionView();
+        viewToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                setPreview(checkedId == R.id.view_preview);
+            }
+        });
         toolbar.setOnMenuItemClickListener(this::onMenuItem);
         toolbar.setNavigationOnClickListener(v -> onNavigation());
 
@@ -506,6 +504,7 @@ public class NoteFragment extends Fragment {
         menu.findItem(R.id.action_undoAll).setVisible(editing);
         menu.findItem(R.id.action_redoAll).setVisible(editing);
         menu.findItem(R.id.action_focus).setVisible(editing);
+        menu.findItem(R.id.action_view_mode).setVisible(editing);
         updateUndoItems();
         applyFocusMode();
         applyPreview();
@@ -787,8 +786,7 @@ public class NoteFragment extends Fragment {
 
             @Override
             public void afterTextChanged(final Editable s) {
-                MarkupText.restyle(s, changedStart, changedEnd,
-                        ColorUtils.setAlphaComponent(bodyField.getCurrentTextColor(), MARKER_ALPHA));
+                MarkupText.restyle(s, changedStart, changedEnd);
             }
         };
     }
@@ -829,8 +827,10 @@ public class NoteFragment extends Fragment {
         alignLeft.setActivated(!right);
     }
 
-    private void applyFormatBar() {
-        formatBar.setVisibility(editing && !focusMode && !previewing && !fileMode ? View.VISIBLE : View.GONE);
+    private void applyBottomBars() {
+        final boolean show = editing && !focusMode && !previewing;
+        bottomBar.setVisibility(show ? View.VISIBLE : View.GONE);
+        formatBar.setVisibility(show && !fileMode ? View.VISIBLE : View.GONE);
     }
 
     private void setPreview(final boolean on) {
@@ -858,7 +858,7 @@ public class NoteFragment extends Fragment {
                 viewToggle.check(wanted);
             }
         }
-        applyFormatBar();
+        applyBottomBars();
     }
 
     private void fitBodyToScreen() {
@@ -893,10 +893,7 @@ public class NoteFragment extends Fragment {
         toolbar.setVisibility(focus ? View.GONE : View.VISIBLE);
         focusBar.setVisibility(focus ? View.VISIBLE : View.GONE);
         tagsLayout.setVisibility(focus || fileMode ? View.GONE : View.VISIBLE);
-        if (bottomBar != null) {
-            bottomBar.setVisibility(editing && !focus ? View.VISIBLE : View.GONE);
-        }
-        applyFormatBar();
+        applyBottomBars();
     }
 
     private void scheduleStats() {

@@ -6,12 +6,14 @@
  */
 package com.cryptcage.ui;
 
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.text.Editable;
 import android.text.Layout;
 import android.text.Spanned;
 import android.text.style.AlignmentSpan;
-import android.text.style.ForegroundColorSpan;
+import android.text.style.ReplacementSpan;
 import android.text.style.StrikethroughSpan;
 import android.text.style.StyleSpan;
 import android.text.style.TypefaceSpan;
@@ -28,7 +30,7 @@ final class MarkupText {
     private MarkupText() {
     }
 
-    static void restyle(final Editable text, final int start, final int end, final int marker) {
+    static void restyle(final Editable text, final int start, final int end) {
         final int lo = lineStart(text, start);
         final int hi = lineEnd(text, end);
         for (final Object span : text.getSpans(lo, hi, Object.class)) {
@@ -38,7 +40,7 @@ final class MarkupText {
         }
         int at = lo;
         for (final String line : text.subSequence(lo, hi).toString().split("\n", -1)) {
-            styleLine(text, line, at, marker);
+            styleLine(text, line, at);
             at += line.length() + 1;
         }
     }
@@ -73,11 +75,11 @@ final class MarkupText {
         return (pos >= start + open ? open : 0) + (pos >= close + open ? open : 0);
     }
 
-    private static void styleLine(final Editable text, final String line, final int at, final int marker) {
+    private static void styleLine(final Editable text, final String line, final int at) {
         final int after = Math.min(at + line.length() + 1, text.length());
         if (line.startsWith(MarkdownParser.RIGHT)) {
             text.setSpan(new AlignmentSpan.Standard(Layout.Alignment.ALIGN_OPPOSITE), at, after, FLAGS);
-            text.setSpan(new ForegroundColorSpan(marker), at, at + MarkdownParser.RIGHT.length(), FLAGS);
+            text.setSpan(new Hidden(), at, at + MarkdownParser.RIGHT.length(), FLAGS);
         }
         for (final Token token : MarkdownParser.tokens(line)) {
             if (token.mark == Mark.LINK) {
@@ -86,8 +88,8 @@ final class MarkupText {
             final int start = at + token.start;
             final int content = start + token.open;
             final int close = at + token.close;
-            text.setSpan(new ForegroundColorSpan(marker), start, content, FLAGS);
-            text.setSpan(new ForegroundColorSpan(marker), close, at + token.end, FLAGS);
+            text.setSpan(new Hidden(), start, content, FLAGS);
+            text.setSpan(new Hidden(), close, at + token.end, FLAGS);
             text.setSpan(style(token.mark), content, close, FLAGS);
         }
     }
@@ -112,8 +114,22 @@ final class MarkupText {
                 || span instanceof UnderlineSpan
                 || span instanceof StrikethroughSpan
                 || span instanceof TypefaceSpan
-                || span instanceof ForegroundColorSpan
+                || span instanceof Hidden
                 || span instanceof AlignmentSpan;
+    }
+
+    private static final class Hidden extends ReplacementSpan {
+
+        @Override
+        public int getSize(final Paint paint, final CharSequence text, final int start, final int end,
+                final Paint.FontMetricsInt fm) {
+            return 0;
+        }
+
+        @Override
+        public void draw(final Canvas canvas, final CharSequence text, final int start, final int end,
+                final float x, final int top, final int y, final int bottom, final Paint paint) {
+        }
     }
 
     private static int lineStart(final CharSequence text, final int pos) {

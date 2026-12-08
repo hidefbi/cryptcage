@@ -50,7 +50,7 @@ Open the note and tap the star at the top. It's now starred.
 
 **Does it support Markdown?**
 
-A little. The format bar above the text sets bold, italic, underline and strikethrough, and left or right alignment. Select text and tap a button. Tap it again on the same text to remove it. The text shows its style while you edit, and the marks stay visible in a light color. You can also type the marks yourself: `**bold**`, `*italic*`, `++underline++`, `~~strike~~`, and `:right ` at the start of a line to right-align it. The preview also shows headings, inline code, code blocks, lists, quotes and dividers. Links show only their text. The note itself stays plain text, and the preview isn't saved.
+A little. The format bar at the bottom sets bold, italic, underline and strikethrough, and left or right alignment. Select text and tap a button. Tap it again on the same text to remove it. The marks are hidden, so you see only the style. You can also type the marks yourself: `**bold**`, `*italic*`, `++underline++`, `~~strike~~`, and `:right ` at the start of a line to right-align it. The preview also shows headings, inline code, code blocks, lists, quotes and dividers. Links show only their text. The note itself stays plain text, and the preview isn't saved.
 
 **What are tags for?**
 
