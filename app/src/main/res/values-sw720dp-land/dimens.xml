@@ -6,6 +6,5 @@
     -->
     <dimen name="activity_horizontal_margin">128dp</dimen>
     
-    <bool name="portrait_only">false</bool>
 
 </resources>

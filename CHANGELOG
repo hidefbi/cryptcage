@@ -1,4 +1,4 @@
-Unreleased
+2.5.1 (versionCode 28)
 * The title is in a small card. Tags sit in a small box, with the plus button on the right.
 * The editor has a bottom bar with the counts and an Edit / Preview switch. Preview is no longer in the menu.
 * The body fills the screen down to the bottom bar, in one rounded panel with line numbers.
