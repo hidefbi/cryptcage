@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -38,6 +39,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
@@ -48,6 +50,7 @@ import com.cryptcage.utils.Draft;
 import com.cryptcage.utils.DraftStore;
 import com.cryptcage.utils.FileTypes;
 import com.cryptcage.utils.MarkdownParser;
+import com.cryptcage.utils.MarkdownParser.Mark;
 import com.cryptcage.utils.TagText;
 import com.cryptcage.utils.TextHistory;
 import com.cryptcage.utils.TextStats;
@@ -75,6 +78,7 @@ public class NoteFragment extends Fragment {
     private static final String ARG_NOTE = "note_id";
     private static final String ARG_TWO_PANE = "two_pane";
     private static final String STATE_EDITING = "editing";
+    private static final int MARKER_ALPHA = 0x80;
     private static final String STATE_TITLE = "title";
     private static final String STATE_TAGS = "tags";
     private static final String STATE_BODY = "body";
@@ -195,10 +199,10 @@ public class NoteFragment extends Fragment {
         previewView = view.findViewById(R.id.note_preview);
         bottomBar = view.findViewById(R.id.bottom_bar);
         formatBar = view.findViewById(R.id.format_bar);
-        view.findViewById(R.id.fmt_bold).setOnClickListener(v -> wrapSelection("**"));
-        view.findViewById(R.id.fmt_italic).setOnClickListener(v -> wrapSelection("*"));
-        view.findViewById(R.id.fmt_underline).setOnClickListener(v -> wrapSelection("++"));
-        view.findViewById(R.id.fmt_strike).setOnClickListener(v -> wrapSelection("~~"));
+        view.findViewById(R.id.fmt_bold).setOnClickListener(v -> wrapSelection(Mark.BOLD));
+        view.findViewById(R.id.fmt_italic).setOnClickListener(v -> wrapSelection(Mark.ITALIC));
+        view.findViewById(R.id.fmt_underline).setOnClickListener(v -> wrapSelection(Mark.UNDERLINE));
+        view.findViewById(R.id.fmt_strike).setOnClickListener(v -> wrapSelection(Mark.STRIKE));
         alignLeft = view.findViewById(R.id.fmt_align_left);
         alignRight = view.findViewById(R.id.fmt_align_right);
         alignLeft.setOnClickListener(v -> alignSelection(false));
@@ -222,6 +226,7 @@ public class NoteFragment extends Fragment {
         tagsField.addTextChangedListener(afterEdit(this::renderTagChips));
         bodyField.addTextChangedListener(fieldWatcher(FIELD_BODY, bodyField));
         bodyField.addTextChangedListener(afterEdit(this::refreshAlign));
+        bodyField.addTextChangedListener(markupWatcher());
         bodyField.setOnClickListener(v -> refreshAlign());
 
         twoPane = requireArguments().getBoolean(ARG_TWO_PANE, false);
@@ -731,34 +736,61 @@ public class NoteFragment extends Fragment {
         super.onDestroyView();
     }
 
-    private void wrapSelection(final String mark) {
+    private void wrapSelection(final Mark mark) {
         final Editable text = bodyField.getText();
-        int from = Math.max(0, bodyField.getSelectionStart());
-        int to = Math.max(0, bodyField.getSelectionEnd());
-        if (from > to) {
-            final int swap = from;
-            from = to;
-            to = swap;
+        final int lo = Math.max(0, Math.min(bodyField.getSelectionStart(), bodyField.getSelectionEnd()));
+        final int hi = Math.max(0, Math.max(bodyField.getSelectionStart(), bodyField.getSelectionEnd()));
+        final String all = text.toString();
+        final List<int[]> parts = new ArrayList<>();
+        int from = lo;
+        while (true) {
+            final int nl = all.indexOf('\n', from);
+            final int to = nl < 0 || nl > hi ? hi : nl;
+            parts.add(new int[] {from, to});
+            if (to == hi) {
+                break;
+            }
+            from = to + 1;
         }
-        final int n = mark.length();
-        if (from >= n && to + n <= text.length() && wrappedIn(text, from, to, mark)) {
-            text.delete(to, to + n);
-            text.delete(from - n, from);
-            bodyField.setSelection(from - n, to - n);
-            return;
+        int selFrom = -1;
+        int selTo = -1;
+        for (int i = parts.size() - 1; i >= 0; i--) {
+            final int[] part = parts.get(i);
+            if (part[0] == part[1] && parts.size() > 1) {
+                continue;
+            }
+            final int[] moved = MarkupText.toggle(text, part[0], part[1], mark);
+            if (selTo < 0) {
+                selTo = moved[1];
+            }
+            selFrom = moved[0];
         }
-        text.insert(to, mark);
-        text.insert(from, mark);
-        bodyField.setSelection(from + n, to + n);
+        if (selTo >= 0) {
+            bodyField.setSelection(selFrom, selTo);
+        }
     }
 
-    private static boolean wrappedIn(final CharSequence text, final int from, final int to, final String mark) {
-        final int n = mark.length();
-        final char c = mark.charAt(0);
-        return text.subSequence(from - n, from).toString().equals(mark)
-                && text.subSequence(to, to + n).toString().equals(mark)
-                && (from - n == 0 || text.charAt(from - n - 1) != c)
-                && (to + 2 * n > text.length() || text.charAt(to + n) != c);
+    private TextWatcher markupWatcher() {
+        return new TextWatcher() {
+            private int changedStart;
+            private int changedEnd;
+
+            @Override
+            public void beforeTextChanged(final CharSequence s, final int start, final int count, final int after) {
+            }
+
+            @Override
+            public void onTextChanged(final CharSequence s, final int start, final int before, final int count) {
+                changedStart = start;
+                changedEnd = start + count;
+            }
+
+            @Override
+            public void afterTextChanged(final Editable s) {
+                MarkupText.restyle(s, changedStart, changedEnd,
+                        ColorUtils.setAlphaComponent(bodyField.getCurrentTextColor(), MARKER_ALPHA));
+            }
+        };
     }
 
     private void alignSelection(final boolean right) {

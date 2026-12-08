@@ -144,4 +144,18 @@ public class MarkdownParserTest {
         assertEquals(italic, run.italic);
         assertEquals(code, run.code);
     }
+
+    @Test
+    public void tokensReportMarkerPositions() {
+        final List<MarkdownParser.Token> tokens = MarkdownParser.tokens("a **b** *c*");
+        assertEquals(2, tokens.size());
+        assertEquals(MarkdownParser.Mark.BOLD, tokens.get(0).mark);
+        assertEquals(2, tokens.get(0).start);
+        assertEquals(5, tokens.get(0).close);
+        assertEquals(7, tokens.get(0).end);
+        assertEquals(MarkdownParser.Mark.ITALIC, tokens.get(1).mark);
+        assertEquals(8, tokens.get(1).start);
+        assertEquals(10, tokens.get(1).close);
+        assertEquals(11, tokens.get(1).end);
+    }
 }

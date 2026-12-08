@@ -18,6 +18,32 @@ public final class MarkdownParser {
         PARAGRAPH, HEADING, QUOTE, BULLET, NUMBERED, CODE, RULE
     }
 
+    public enum Mark {
+        BOLD("**"), ITALIC("*"), UNDERLINE("++"), STRIKE("~~"), CODE("`"), LINK("[");
+
+        public final String marker;
+
+        Mark(final String marker) {
+            this.marker = marker;
+        }
+    }
+
+    public static final class Token {
+        public final Mark mark;
+        public final int start;
+        public final int open;
+        public final int close;
+        public final int end;
+
+        Token(final Mark mark, final int start, final int open, final int close, final int end) {
+            this.mark = mark;
+            this.start = start;
+            this.open = open;
+            this.close = close;
+            this.end = end;
+        }
+    }
+
     public static final class Run {
         public final String text;
         public final boolean bold;
@@ -128,65 +154,77 @@ public final class MarkdownParser {
     static List<Run> inline(final String text) {
         final List<Run> runs = new ArrayList<>();
         final StringBuilder plain = new StringBuilder();
-        final int n = text.length();
-        int i = 0;
-        while (i < n) {
-            final char c = text.charAt(i);
-            int next = -1;
-            if (c == '`') {
-                final int close = text.indexOf('`', i + 1);
-                if (close > i + 1) {
-                    flush(runs, plain);
-                    runs.add(new Run(text.substring(i + 1, close), false, false, true, false, false));
-                    next = close + 1;
-                }
-            } else if (c == '*' && text.startsWith("**", i)) {
-                final int close = text.indexOf("**", i + 2);
-                if (close > i + 2 && tight(text, i + 2, close)) {
-                    flush(runs, plain);
-                    runs.add(new Run(text.substring(i + 2, close), true, false, false, false, false));
-                    next = close + 2;
-                }
-            } else if (c == '*') {
-                final int close = text.indexOf('*', i + 1);
-                if (close > i + 1 && tight(text, i + 1, close)) {
-                    flush(runs, plain);
-                    runs.add(new Run(text.substring(i + 1, close), false, true, false, false, false));
-                    next = close + 1;
-                }
-            } else if (c == '+' && text.startsWith("++", i)) {
-                final int close = text.indexOf("++", i + 2);
-                if (close > i + 2 && tight(text, i + 2, close)) {
-                    flush(runs, plain);
-                    runs.add(new Run(text.substring(i + 2, close), false, false, false, true, false));
-                    next = close + 2;
-                }
-            } else if (c == '~' && text.startsWith("~~", i)) {
-                final int close = text.indexOf("~~", i + 2);
-                if (close > i + 2 && tight(text, i + 2, close)) {
-                    flush(runs, plain);
-                    runs.add(new Run(text.substring(i + 2, close), false, false, false, false, true));
-                    next = close + 2;
-                }
-            } else if (c == '[') {
-                final int close = text.indexOf(']', i + 1);
-                if (close > i + 1 && close + 1 < n && text.charAt(close + 1) == '(') {
-                    final int paren = text.indexOf(')', close + 2);
-                    if (paren > 0) {
-                        plain.append(text, i + 1, close);
-                        next = paren + 1;
-                    }
-                }
-            }
-            if (next < 0) {
-                plain.append(c);
-                i++;
+        int at = 0;
+        for (final Token token : tokens(text)) {
+            plain.append(text, at, token.start);
+            if (token.mark == Mark.LINK) {
+                plain.append(text, token.start + 1, token.close);
             } else {
-                i = next;
+                flush(runs, plain);
+                runs.add(run(text.substring(token.start + token.open, token.close), token.mark));
             }
+            at = token.end;
         }
+        plain.append(text, at, text.length());
         flush(runs, plain);
         return runs;
+    }
+
+    public static List<Token> tokens(final String text) {
+        final List<Token> tokens = new ArrayList<>();
+        int i = 0;
+        while (i < text.length()) {
+            final Token token = token(text, i);
+            if (token == null) {
+                i++;
+            } else {
+                tokens.add(token);
+                i = token.end;
+            }
+        }
+        return tokens;
+    }
+
+    private static Token token(final String text, final int i) {
+        final char c = text.charAt(i);
+        if (c == '`') {
+            final int close = text.indexOf('`', i + 1);
+            return close > i + 1 ? new Token(Mark.CODE, i, 1, close, close + 1) : null;
+        }
+        if (c == '[') {
+            final int close = text.indexOf(']', i + 1);
+            if (close > i + 1 && close + 1 < text.length() && text.charAt(close + 1) == '(') {
+                final int paren = text.indexOf(')', close + 2);
+                if (paren > 0) {
+                    return new Token(Mark.LINK, i, 1, close, paren + 1);
+                }
+            }
+            return null;
+        }
+        if (c == '*') {
+            return delimited(text, i, text.startsWith("**", i) ? Mark.BOLD : Mark.ITALIC);
+        }
+        if (c == '+' && text.startsWith("++", i)) {
+            return delimited(text, i, Mark.UNDERLINE);
+        }
+        if (c == '~' && text.startsWith("~~", i)) {
+            return delimited(text, i, Mark.STRIKE);
+        }
+        return null;
+    }
+
+    private static Token delimited(final String text, final int i, final Mark mark) {
+        final int open = mark.marker.length();
+        final int close = text.indexOf(mark.marker, i + open);
+        if (close > i + open && tight(text, i + open, close)) {
+            return new Token(mark, i, open, close, close + open);
+        }
+        return null;
+    }
+
+    private static Run run(final String text, final Mark mark) {
+        return new Run(text, mark == Mark.BOLD, mark == Mark.ITALIC, mark == Mark.CODE,
+                mark == Mark.UNDERLINE, mark == Mark.STRIKE);
     }
 
     private static void flush(final List<Run> runs, final StringBuilder plain) {
