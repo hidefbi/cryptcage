@@ -201,6 +201,95 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/format_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_tag_box"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="6dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/fmt_bold"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_fmt"
+                        android:focusable="false"
+                        android:gravity="center"
+                        android:contentDescription="@string/fmt_bold"
+                        android:text="B"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/fmt_italic"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_fmt"
+                        android:focusable="false"
+                        android:gravity="center"
+                        android:contentDescription="@string/fmt_italic"
+                        android:fontFamily="serif"
+                        android:text="I"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="17sp"
+                        android:textStyle="italic" />
+
+                    <ImageButton
+                        android:id="@+id/fmt_underline"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_fmt"
+                        android:focusable="false"
+                        android:contentDescription="@string/fmt_underline"
+                        android:src="@drawable/icon_format_underline"
+                        android:tint="?attr/colorOnSurface" />
+
+                    <ImageButton
+                        android:id="@+id/fmt_strike"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_fmt"
+                        android:focusable="false"
+                        android:contentDescription="@string/fmt_strike"
+                        android:src="@drawable/icon_format_strike"
+                        android:tint="?attr/colorOnSurface" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="20dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:background="?attr/colorOutlineVariant" />
+
+                    <ImageButton
+                        android:id="@+id/fmt_align_left"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_fmt"
+                        android:focusable="false"
+                        android:contentDescription="@string/fmt_align_left"
+                        android:src="@drawable/icon_align_left"
+                        android:tint="?attr/colorOnSurface" />
+
+                    <ImageButton
+                        android:id="@+id/fmt_align_right"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_fmt"
+                        android:focusable="false"
+                        android:contentDescription="@string/fmt_align_right"
+                        android:src="@drawable/icon_align_right"
+                        android:tint="?attr/colorOnSurface" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/body_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -261,4 +261,10 @@
     <string name="action_focus">Focus mode</string>
     <string name="action_exitFocus">Exit focus mode</string>
     <string name="action_preview">Preview</string>
+    <string name="fmt_bold">Bold</string>
+    <string name="fmt_italic">Italic</string>
+    <string name="fmt_underline">Underline</string>
+    <string name="fmt_strike">Strikethrough</string>
+    <string name="fmt_align_left">Align left</string>
+    <string name="fmt_align_right">Align right</string>
 </resources>

@@ -191,4 +191,10 @@
     <string name="action_focus">Mode concentration</string>
     <string name="action_exitFocus">Quitter le mode concentration</string>
     <string name="action_preview">Aperçu</string>
+    <string name="fmt_bold">Gras</string>
+    <string name="fmt_italic">Italique</string>
+    <string name="fmt_underline">Souligné</string>
+    <string name="fmt_strike">Barré</string>
+    <string name="fmt_align_left">Aligner à gauche</string>
+    <string name="fmt_align_right">Aligner à droite</string>
 </resources>

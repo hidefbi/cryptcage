@@ -234,4 +234,10 @@
     <string name="action_focus">专注模式</string>
     <string name="action_exitFocus">退出专注模式</string>
     <string name="action_preview">预览</string>
+    <string name="fmt_bold">粗体</string>
+    <string name="fmt_italic">斜体</string>
+    <string name="fmt_underline">下划线</string>
+    <string name="fmt_strike">删除线</string>
+    <string name="fmt_align_left">左对齐</string>
+    <string name="fmt_align_right">右对齐</string>
 </resources>

@@ -50,7 +50,7 @@ Open the note and tap the star at the top. It's now starred.
 
 **Does it support Markdown?**
 
-A little. The editor's menu has a preview with headings, bold, italic, inline code, code blocks, lists, quotes and dividers. Links show only their text. The note stays plain text, and the preview isn't saved. Tables and images show as typed.
+A little. The format bar above the text sets bold, italic, underline and strikethrough, and left or right alignment. You can also type the marks yourself: `**bold**`, `*italic*`, `++underline++`, `~~strike~~`, and `:right ` at the start of a line to right-align it. The preview also shows headings, inline code, code blocks, lists, quotes and dividers. Links show only their text. The note itself stays plain text, and the preview isn't saved.
 
 **What are tags for?**
 

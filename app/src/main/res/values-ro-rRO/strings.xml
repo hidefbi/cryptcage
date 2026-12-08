@@ -191,4 +191,10 @@
     <string name="action_focus">Mod concentrare</string>
     <string name="action_exitFocus">Ieși din modul concentrare</string>
     <string name="action_preview">Previzualizare</string>
+    <string name="fmt_bold">Aldine</string>
+    <string name="fmt_italic">Cursiv</string>
+    <string name="fmt_underline">Subliniat</string>
+    <string name="fmt_strike">Tăiat</string>
+    <string name="fmt_align_left">Aliniere la stânga</string>
+    <string name="fmt_align_right">Aliniere la dreapta</string>
 </resources>

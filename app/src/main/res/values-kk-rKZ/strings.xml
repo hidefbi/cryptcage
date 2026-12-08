@@ -191,4 +191,10 @@
     <string name="action_focus">Назар аудару режимі</string>
     <string name="action_exitFocus">Назар аудару режимінен шығу</string>
     <string name="action_preview">Алдын ала қарау</string>
+    <string name="fmt_bold">Қалың</string>
+    <string name="fmt_italic">Көлбеу</string>
+    <string name="fmt_underline">Асты сызылған</string>
+    <string name="fmt_strike">Сызып тасталған</string>
+    <string name="fmt_align_left">Солға туралау</string>
+    <string name="fmt_align_right">Оңға туралау</string>
 </resources>

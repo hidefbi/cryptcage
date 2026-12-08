@@ -191,4 +191,10 @@
     <string name="action_focus">Režim soustředění</string>
     <string name="action_exitFocus">Ukončit režim soustředění</string>
     <string name="action_preview">Náhled</string>
+    <string name="fmt_bold">Tučné</string>
+    <string name="fmt_italic">Kurzíva</string>
+    <string name="fmt_underline">Podtržení</string>
+    <string name="fmt_strike">Přeškrtnutí</string>
+    <string name="fmt_align_left">Zarovnat vlevo</string>
+    <string name="fmt_align_right">Zarovnat vpravo</string>
 </resources>

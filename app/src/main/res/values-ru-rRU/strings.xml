@@ -191,4 +191,10 @@
     <string name="action_focus">Режим фокусировки</string>
     <string name="action_exitFocus">Выйти из режима фокусировки</string>
     <string name="action_preview">Просмотр</string>
+    <string name="fmt_bold">Жирный</string>
+    <string name="fmt_italic">Курсив</string>
+    <string name="fmt_underline">Подчёркнутый</string>
+    <string name="fmt_strike">Зачёркнутый</string>
+    <string name="fmt_align_left">По левому краю</string>
+    <string name="fmt_align_right">По правому краю</string>
 </resources>

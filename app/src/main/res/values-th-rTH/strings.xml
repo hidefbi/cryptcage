@@ -191,4 +191,10 @@
     <string name="action_focus">โหมดโฟกัส</string>
     <string name="action_exitFocus">ออกจากโหมดโฟกัส</string>
     <string name="action_preview">ตัวอย่าง</string>
+    <string name="fmt_bold">ตัวหนา</string>
+    <string name="fmt_italic">ตัวเอียง</string>
+    <string name="fmt_underline">ขีดเส้นใต้</string>
+    <string name="fmt_strike">ขีดฆ่า</string>
+    <string name="fmt_align_left">จัดชิดซ้าย</string>
+    <string name="fmt_align_right">จัดชิดขวา</string>
 </resources>

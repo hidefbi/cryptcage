@@ -191,4 +191,10 @@
     <string name="action_focus">Focusmodus</string>
     <string name="action_exitFocus">Focusmodus sluiten</string>
     <string name="action_preview">Voorbeeld</string>
+    <string name="fmt_bold">Vet</string>
+    <string name="fmt_italic">Cursief</string>
+    <string name="fmt_underline">Onderstreept</string>
+    <string name="fmt_strike">Doorgehaald</string>
+    <string name="fmt_align_left">Links uitlijnen</string>
+    <string name="fmt_align_right">Rechts uitlijnen</string>
 </resources>

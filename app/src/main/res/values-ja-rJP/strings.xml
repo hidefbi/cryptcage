@@ -191,4 +191,10 @@
     <string name="action_focus">集中モード</string>
     <string name="action_exitFocus">集中モードを終了</string>
     <string name="action_preview">プレビュー</string>
+    <string name="fmt_bold">太字</string>
+    <string name="fmt_italic">斜体</string>
+    <string name="fmt_underline">下線</string>
+    <string name="fmt_strike">取り消し線</string>
+    <string name="fmt_align_left">左揃え</string>
+    <string name="fmt_align_right">右揃え</string>
 </resources>

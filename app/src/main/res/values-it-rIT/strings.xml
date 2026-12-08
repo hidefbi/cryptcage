@@ -192,4 +192,10 @@
     <string name="action_focus">Modalità focus</string>
     <string name="action_exitFocus">Esci dalla modalità focus</string>
     <string name="action_preview">Anteprima</string>
+    <string name="fmt_bold">Grassetto</string>
+    <string name="fmt_italic">Corsivo</string>
+    <string name="fmt_underline">Sottolineato</string>
+    <string name="fmt_strike">Barrato</string>
+    <string name="fmt_align_left">Allinea a sinistra</string>
+    <string name="fmt_align_right">Allinea a destra</string>
 </resources>

@@ -23,12 +23,17 @@ public final class MarkdownParser {
         public final boolean bold;
         public final boolean italic;
         public final boolean code;
+        public final boolean underline;
+        public final boolean strike;
 
-        Run(final String text, final boolean bold, final boolean italic, final boolean code) {
+        Run(final String text, final boolean bold, final boolean italic, final boolean code,
+                final boolean underline, final boolean strike) {
             this.text = text;
             this.bold = bold;
             this.italic = italic;
             this.code = code;
+            this.underline = underline;
+            this.strike = strike;
         }
     }
 
@@ -36,13 +41,17 @@ public final class MarkdownParser {
         public final Kind kind;
         public final int level;
         public final List<Run> runs;
+        public final boolean right;
 
-        Block(final Kind kind, final int level, final List<Run> runs) {
+        Block(final Kind kind, final int level, final List<Run> runs, final boolean right) {
             this.kind = kind;
             this.level = level;
             this.runs = runs;
+            this.right = right;
         }
     }
+
+    public static final String RIGHT = ":right ";
 
     private static final Pattern NUMBERED = Pattern.compile("^(\\d{1,9})\\. (.*)$");
     private static final Pattern RULE = Pattern.compile("^ {0,3}([-*_])( *\\1){2,} *$");
@@ -81,35 +90,39 @@ public final class MarkdownParser {
 
     private static Block codeBlock(final List<String> lines) {
         final List<Run> runs = Collections.singletonList(
-                new Run(String.join("\n", lines), false, false, true));
-        return new Block(Kind.CODE, 0, runs);
+                new Run(String.join("\n", lines), false, false, true, false, false));
+        return new Block(Kind.CODE, 0, runs, false);
     }
 
     private static Block block(final String text) {
+        if (text.startsWith(RIGHT)) {
+            final Block inner = block(text.substring(RIGHT.length()));
+            return inner == null ? null : new Block(inner.kind, inner.level, inner.runs, true);
+        }
         if (text.trim().isEmpty()) {
             return null;
         }
         if (RULE.matcher(text).matches()) {
-            return new Block(Kind.RULE, 0, Collections.<Run>emptyList());
+            return new Block(Kind.RULE, 0, Collections.<Run>emptyList(), false);
         }
         int hashes = 0;
         while (hashes < text.length() && text.charAt(hashes) == '#') {
             hashes++;
         }
         if (hashes >= 1 && hashes <= 6 && text.length() > hashes && text.charAt(hashes) == ' ') {
-            return new Block(Kind.HEADING, hashes, inline(text.substring(hashes + 1)));
+            return new Block(Kind.HEADING, hashes, inline(text.substring(hashes + 1)), false);
         }
         if (text.startsWith("> ")) {
-            return new Block(Kind.QUOTE, 0, inline(text.substring(2)));
+            return new Block(Kind.QUOTE, 0, inline(text.substring(2)), false);
         }
         if (text.startsWith("- ") || text.startsWith("* ")) {
-            return new Block(Kind.BULLET, 0, inline(text.substring(2)));
+            return new Block(Kind.BULLET, 0, inline(text.substring(2)), false);
         }
         final Matcher number = NUMBERED.matcher(text);
         if (number.matches()) {
-            return new Block(Kind.NUMBERED, Integer.parseInt(number.group(1)), inline(number.group(2)));
+            return new Block(Kind.NUMBERED, Integer.parseInt(number.group(1)), inline(number.group(2)), false);
         }
-        return new Block(Kind.PARAGRAPH, 0, inline(text));
+        return new Block(Kind.PARAGRAPH, 0, inline(text), false);
     }
 
     static List<Run> inline(final String text) {
@@ -124,22 +137,36 @@ public final class MarkdownParser {
                 final int close = text.indexOf('`', i + 1);
                 if (close > i + 1) {
                     flush(runs, plain);
-                    runs.add(new Run(text.substring(i + 1, close), false, false, true));
+                    runs.add(new Run(text.substring(i + 1, close), false, false, true, false, false));
                     next = close + 1;
                 }
             } else if (c == '*' && text.startsWith("**", i)) {
                 final int close = text.indexOf("**", i + 2);
                 if (close > i + 2 && tight(text, i + 2, close)) {
                     flush(runs, plain);
-                    runs.add(new Run(text.substring(i + 2, close), true, false, false));
+                    runs.add(new Run(text.substring(i + 2, close), true, false, false, false, false));
                     next = close + 2;
                 }
             } else if (c == '*') {
                 final int close = text.indexOf('*', i + 1);
                 if (close > i + 1 && tight(text, i + 1, close)) {
                     flush(runs, plain);
-                    runs.add(new Run(text.substring(i + 1, close), false, true, false));
+                    runs.add(new Run(text.substring(i + 1, close), false, true, false, false, false));
                     next = close + 1;
+                }
+            } else if (c == '+' && text.startsWith("++", i)) {
+                final int close = text.indexOf("++", i + 2);
+                if (close > i + 2 && tight(text, i + 2, close)) {
+                    flush(runs, plain);
+                    runs.add(new Run(text.substring(i + 2, close), false, false, false, true, false));
+                    next = close + 2;
+                }
+            } else if (c == '~' && text.startsWith("~~", i)) {
+                final int close = text.indexOf("~~", i + 2);
+                if (close > i + 2 && tight(text, i + 2, close)) {
+                    flush(runs, plain);
+                    runs.add(new Run(text.substring(i + 2, close), false, false, false, false, true));
+                    next = close + 2;
                 }
             } else if (c == '[') {
                 final int close = text.indexOf(']', i + 1);
@@ -164,7 +191,7 @@ public final class MarkdownParser {
 
     private static void flush(final List<Run> runs, final StringBuilder plain) {
         if (plain.length() > 0) {
-            runs.add(new Run(plain.toString(), false, false, false));
+            runs.add(new Run(plain.toString(), false, false, false, false, false));
             plain.setLength(0);
         }
     }

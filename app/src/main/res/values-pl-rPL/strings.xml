@@ -191,4 +191,10 @@
     <string name="action_focus">Tryb skupienia</string>
     <string name="action_exitFocus">Zakończ tryb skupienia</string>
     <string name="action_preview">Podgląd</string>
+    <string name="fmt_bold">Pogrubienie</string>
+    <string name="fmt_italic">Kursywa</string>
+    <string name="fmt_underline">Podkreślenie</string>
+    <string name="fmt_strike">Przekreślenie</string>
+    <string name="fmt_align_left">Wyrównaj do lewej</string>
+    <string name="fmt_align_right">Wyrównaj do prawej</string>
 </resources>

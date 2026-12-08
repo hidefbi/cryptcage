@@ -191,4 +191,10 @@
     <string name="action_focus">Mode fokus</string>
     <string name="action_exitFocus">Keluar dari mode fokus</string>
     <string name="action_preview">Pratinjau</string>
+    <string name="fmt_bold">Tebal</string>
+    <string name="fmt_italic">Miring</string>
+    <string name="fmt_underline">Garis bawah</string>
+    <string name="fmt_strike">Coret</string>
+    <string name="fmt_align_left">Rata kiri</string>
+    <string name="fmt_align_right">Rata kanan</string>
 </resources>

@@ -48,6 +48,31 @@ public class MarkdownParserTest {
     }
 
     @Test
+    public void underlineAndStrikeRuns() {
+        final List<Run> runs = only(MarkdownParser.parse("a ++b++ ~~c~~")).runs;
+        assertEquals(4, runs.size());
+        assertTrue(runs.get(1).underline);
+        assertEquals("b", runs.get(1).text);
+        assertTrue(runs.get(3).strike);
+        assertEquals("c", runs.get(3).text);
+    }
+
+    @Test
+    public void plusAndTildeStayAsTyped() {
+        assertEquals("C++ and Java", text(only(MarkdownParser.parse("C++ and Java"))));
+        assertEquals("~~ x", text(only(MarkdownParser.parse("~~ x"))));
+    }
+
+    @Test
+    public void rightPrefixSetsAlignment() {
+        final Block block = only(MarkdownParser.parse(":right **done**"));
+        assertTrue(block.right);
+        assertEquals("done", text(block));
+        assertFalse(only(MarkdownParser.parse("right")).right);
+        assertEquals(0, MarkdownParser.parse(":right   ").size());
+    }
+
+    @Test
     public void linkKeepsTextOnly() {
         assertEquals("see site", text(only(MarkdownParser.parse("see [site](https://example.com)"))));
     }

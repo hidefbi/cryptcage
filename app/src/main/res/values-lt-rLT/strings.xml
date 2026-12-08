@@ -191,4 +191,10 @@
     <string name="action_focus">Koncentracijos režimas</string>
     <string name="action_exitFocus">Išeiti iš koncentracijos režimo</string>
     <string name="action_preview">Peržiūra</string>
+    <string name="fmt_bold">Paryškinimas</string>
+    <string name="fmt_italic">Kursyvas</string>
+    <string name="fmt_underline">Pabraukimas</string>
+    <string name="fmt_strike">Perbraukimas</string>
+    <string name="fmt_align_left">Lygiuoti į kairę</string>
+    <string name="fmt_align_right">Lygiuoti į dešinę</string>
 </resources>

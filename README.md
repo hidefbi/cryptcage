@@ -16,6 +16,7 @@ No network access and no account. Nothing leaves your phone unless you export it
 - Read-only entries. You can open them, but not edit, star, copy or delete them.
 - Drag entries into your own order.
 - Editor with undo, redo and undo all, line numbers, a character count, focus mode and a little Markdown preview. Unsaved text is kept as an encrypted draft.
+- A format bar above the text for bold, italic, underline, strikethrough, and left or right alignment.
 - Several vaults, each with its own password. Change the password in Settings.
 - Unlock with a 4 to 8 digit PIN, or with the fingerprint or face your phone already uses.
 - Auto lock after a set idle time (5 minutes by default, or never), and when the screen turns off.

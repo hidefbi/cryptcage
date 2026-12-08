@@ -191,4 +191,10 @@
     <string name="action_focus">Fokustilstand</string>
     <string name="action_exitFocus">Afslut fokustilstand</string>
     <string name="action_preview">Forhåndsvisning</string>
+    <string name="fmt_bold">Fed</string>
+    <string name="fmt_italic">Kursiv</string>
+    <string name="fmt_underline">Understreget</string>
+    <string name="fmt_strike">Gennemstreget</string>
+    <string name="fmt_align_left">Venstrejuster</string>
+    <string name="fmt_align_right">Højrejuster</string>
 </resources>

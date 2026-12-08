@@ -10,13 +10,17 @@ import java.util.List;
 
 import android.content.Context;
 import android.graphics.Typeface;
+import android.text.Layout;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.style.AlignmentSpan;
 import android.text.style.BulletSpan;
 import android.text.style.QuoteSpan;
 import android.text.style.RelativeSizeSpan;
+import android.text.style.StrikethroughSpan;
 import android.text.style.StyleSpan;
 import android.text.style.TypefaceSpan;
+import android.text.style.UnderlineSpan;
 import android.util.TypedValue;
 
 import com.cryptcage.utils.MarkdownParser;
@@ -74,6 +78,9 @@ final class MarkdownPreview {
                 default:
                     break;
             }
+            if (block.right) {
+                out.setSpan(new AlignmentSpan.Standard(Layout.Alignment.ALIGN_OPPOSITE), start, end, FLAGS);
+            }
         }
         if (out.length() > 0) {
             out.delete(out.length() - 1, out.length());
@@ -94,6 +101,12 @@ final class MarkdownPreview {
             }
             if (run.code) {
                 out.setSpan(new TypefaceSpan("monospace"), start, end, FLAGS);
+            }
+            if (run.underline) {
+                out.setSpan(new UnderlineSpan(), start, end, FLAGS);
+            }
+            if (run.strike) {
+                out.setSpan(new StrikethroughSpan(), start, end, FLAGS);
             }
         }
     }

@@ -191,4 +191,10 @@
     <string name="action_focus">وضع التركيز</string>
     <string name="action_exitFocus">الخروج من وضع التركيز</string>
     <string name="action_preview">معاينة</string>
+    <string name="fmt_bold">غامق</string>
+    <string name="fmt_italic">مائل</string>
+    <string name="fmt_underline">تسطير</string>
+    <string name="fmt_strike">خط في المنتصف</string>
+    <string name="fmt_align_left">محاذاة لليسار</string>
+    <string name="fmt_align_right">محاذاة لليمين</string>
 </resources>

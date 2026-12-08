@@ -191,4 +191,10 @@
     <string name="action_focus">Λειτουργία εστίασης</string>
     <string name="action_exitFocus">Έξοδος από τη λειτουργία εστίασης</string>
     <string name="action_preview">Προεπισκόπηση</string>
+    <string name="fmt_bold">Έντονα</string>
+    <string name="fmt_italic">Πλάγια</string>
+    <string name="fmt_underline">Υπογράμμιση</string>
+    <string name="fmt_strike">Διαγραφή</string>
+    <string name="fmt_align_left">Αριστερή στοίχιση</string>
+    <string name="fmt_align_right">Δεξιά στοίχιση</string>
 </resources>

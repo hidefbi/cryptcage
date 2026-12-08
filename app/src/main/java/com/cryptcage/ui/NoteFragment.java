@@ -47,6 +47,7 @@ import com.cryptcage.utils.FileKinds;
 import com.cryptcage.utils.Draft;
 import com.cryptcage.utils.DraftStore;
 import com.cryptcage.utils.FileTypes;
+import com.cryptcage.utils.MarkdownParser;
 import com.cryptcage.utils.TagText;
 import com.cryptcage.utils.TextHistory;
 import com.cryptcage.utils.TextStats;
@@ -117,6 +118,9 @@ public class NoteFragment extends Fragment {
     private View bodyRow;
     private TextView previewView;
     private View bottomBar;
+    private View formatBar;
+    private View alignLeft;
+    private View alignRight;
     private MaterialButtonToggleGroup viewToggle;
     private final Runnable refreshStats = this::updateStats;
 
@@ -190,6 +194,15 @@ public class NoteFragment extends Fragment {
         bodyRow.setBackground(bodyPanelBackground(requireContext()));
         previewView = view.findViewById(R.id.note_preview);
         bottomBar = view.findViewById(R.id.bottom_bar);
+        formatBar = view.findViewById(R.id.format_bar);
+        view.findViewById(R.id.fmt_bold).setOnClickListener(v -> wrapSelection("**"));
+        view.findViewById(R.id.fmt_italic).setOnClickListener(v -> wrapSelection("*"));
+        view.findViewById(R.id.fmt_underline).setOnClickListener(v -> wrapSelection("++"));
+        view.findViewById(R.id.fmt_strike).setOnClickListener(v -> wrapSelection("~~"));
+        alignLeft = view.findViewById(R.id.fmt_align_left);
+        alignRight = view.findViewById(R.id.fmt_align_right);
+        alignLeft.setOnClickListener(v -> alignSelection(false));
+        alignRight.setOnClickListener(v -> alignSelection(true));
         viewToggle = view.findViewById(R.id.view_toggle);
         viewToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) {
@@ -208,6 +221,8 @@ public class NoteFragment extends Fragment {
         tagsField.addTextChangedListener(fieldWatcher(FIELD_TAGS, tagsField));
         tagsField.addTextChangedListener(afterEdit(this::renderTagChips));
         bodyField.addTextChangedListener(fieldWatcher(FIELD_BODY, bodyField));
+        bodyField.addTextChangedListener(afterEdit(this::refreshAlign));
+        bodyField.setOnClickListener(v -> refreshAlign());
 
         twoPane = requireArguments().getBoolean(ARG_TWO_PANE, false);
         noteId = requireArguments().getLong(ARG_NOTE, -1L);
@@ -716,6 +731,76 @@ public class NoteFragment extends Fragment {
         super.onDestroyView();
     }
 
+    private void wrapSelection(final String mark) {
+        final Editable text = bodyField.getText();
+        int from = Math.max(0, bodyField.getSelectionStart());
+        int to = Math.max(0, bodyField.getSelectionEnd());
+        if (from > to) {
+            final int swap = from;
+            from = to;
+            to = swap;
+        }
+        final int n = mark.length();
+        if (from >= n && to + n <= text.length() && wrappedIn(text, from, to, mark)) {
+            text.delete(to, to + n);
+            text.delete(from - n, from);
+            bodyField.setSelection(from - n, to - n);
+            return;
+        }
+        text.insert(to, mark);
+        text.insert(from, mark);
+        bodyField.setSelection(from + n, to + n);
+    }
+
+    private static boolean wrappedIn(final CharSequence text, final int from, final int to, final String mark) {
+        final int n = mark.length();
+        final char c = mark.charAt(0);
+        return text.subSequence(from - n, from).toString().equals(mark)
+                && text.subSequence(to, to + n).toString().equals(mark)
+                && (from - n == 0 || text.charAt(from - n - 1) != c)
+                && (to + 2 * n > text.length() || text.charAt(to + n) != c);
+    }
+
+    private void alignSelection(final boolean right) {
+        final Editable text = bodyField.getText();
+        final String all = text.toString();
+        final int lo = Math.min(bodyField.getSelectionStart(), bodyField.getSelectionEnd());
+        final int hi = Math.max(bodyField.getSelectionStart(), bodyField.getSelectionEnd());
+        final int from = all.lastIndexOf('\n', lo - 1) + 1;
+        int to = all.indexOf('\n', hi);
+        if (to < 0) {
+            to = all.length();
+        }
+        final StringBuilder out = new StringBuilder();
+        for (final String line : all.substring(from, to).split("\n", -1)) {
+            final String body = line.startsWith(MarkdownParser.RIGHT)
+                    ? line.substring(MarkdownParser.RIGHT.length()) : line;
+            if (right && !body.trim().isEmpty()) {
+                out.append(MarkdownParser.RIGHT);
+            }
+            out.append(body).append('\n');
+        }
+        out.setLength(out.length() - 1);
+        if (out.toString().equals(all.substring(from, to))) {
+            return;
+        }
+        text.replace(from, to, out);
+        bodyField.setSelection(from + out.length());
+    }
+
+    private void refreshAlign() {
+        final String all = bodyField.getText().toString();
+        final int at = Math.min(bodyField.getSelectionStart(), bodyField.getSelectionEnd());
+        final int from = all.lastIndexOf('\n', at - 1) + 1;
+        final boolean right = all.startsWith(MarkdownParser.RIGHT, from);
+        alignRight.setActivated(right);
+        alignLeft.setActivated(!right);
+    }
+
+    private void applyFormatBar() {
+        formatBar.setVisibility(editing && !focusMode && !previewing && !fileMode ? View.VISIBLE : View.GONE);
+    }
+
     private void setPreview(final boolean on) {
         previewing = on && editing;
         if (previewing) {
@@ -741,6 +826,7 @@ public class NoteFragment extends Fragment {
                 viewToggle.check(wanted);
             }
         }
+        applyFormatBar();
     }
 
     private void fitBodyToScreen() {
@@ -778,6 +864,7 @@ public class NoteFragment extends Fragment {
         if (bottomBar != null) {
             bottomBar.setVisibility(editing && !focus ? View.VISIBLE : View.GONE);
         }
+        applyFormatBar();
     }
 
     private void scheduleStats() {

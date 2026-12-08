@@ -191,4 +191,10 @@
     <string name="action_focus">Chế độ tập trung</string>
     <string name="action_exitFocus">Thoát chế độ tập trung</string>
     <string name="action_preview">Xem trước</string>
+    <string name="fmt_bold">In đậm</string>
+    <string name="fmt_italic">In nghiêng</string>
+    <string name="fmt_underline">Gạch chân</string>
+    <string name="fmt_strike">Gạch ngang</string>
+    <string name="fmt_align_left">Căn trái</string>
+    <string name="fmt_align_right">Căn phải</string>
 </resources>

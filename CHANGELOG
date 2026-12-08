@@ -1,5 +1,7 @@
 Unreleased
 
+* A format bar above the text: bold, italic, underline, strikethrough, and left or right alignment. Underline is ++text++, strikethrough is ~~text~~, and right alignment is a :right prefix on the line.
+
 2.5.1 (versionCode 28)
 * The title is in a small card. Tags sit in a small box, with the plus button on the right.
 * The editor has a bottom bar with the counts and an Edit / Preview switch. Preview is no longer in the menu.

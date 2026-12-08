@@ -191,4 +191,10 @@
     <string name="action_focus">फ़ोकस मोड</string>
     <string name="action_exitFocus">फ़ोकस मोड से बाहर निकलें</string>
     <string name="action_preview">पूर्वावलोकन</string>
+    <string name="fmt_bold">बोल्ड</string>
+    <string name="fmt_italic">इटैलिक</string>
+    <string name="fmt_underline">रेखांकन</string>
+    <string name="fmt_strike">आड़ी रेखा</string>
+    <string name="fmt_align_left">बाईं ओर संरेखित</string>
+    <string name="fmt_align_right">दाईं ओर संरेखित</string>
 </resources>

@@ -191,4 +191,10 @@
     <string name="action_focus">Fokusmodus</string>
     <string name="action_exitFocus">Fokusmodus beenden</string>
     <string name="action_preview">Vorschau</string>
+    <string name="fmt_bold">Fett</string>
+    <string name="fmt_italic">Kursiv</string>
+    <string name="fmt_underline">Unterstreichen</string>
+    <string name="fmt_strike">Durchgestrichen</string>
+    <string name="fmt_align_left">Linksbündig</string>
+    <string name="fmt_align_right">Rechtsbündig</string>
 </resources>

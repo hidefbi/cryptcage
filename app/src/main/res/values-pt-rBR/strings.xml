@@ -191,4 +191,10 @@
     <string name="action_focus">Modo foco</string>
     <string name="action_exitFocus">Sair do modo foco</string>
     <string name="action_preview">Visualizar</string>
+    <string name="fmt_bold">Negrito</string>
+    <string name="fmt_italic">Itálico</string>
+    <string name="fmt_underline">Sublinhado</string>
+    <string name="fmt_strike">Riscado</string>
+    <string name="fmt_align_left">Alinhar à esquerda</string>
+    <string name="fmt_align_right">Alinhar à direita</string>
 </resources>

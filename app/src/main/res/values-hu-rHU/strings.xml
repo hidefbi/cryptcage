@@ -191,4 +191,10 @@
     <string name="action_focus">Fókusz mód</string>
     <string name="action_exitFocus">Kilépés a fókusz módból</string>
     <string name="action_preview">Előnézet</string>
+    <string name="fmt_bold">Félkövér</string>
+    <string name="fmt_italic">Dőlt</string>
+    <string name="fmt_underline">Aláhúzás</string>
+    <string name="fmt_strike">Áthúzás</string>
+    <string name="fmt_align_left">Balra igazítás</string>
+    <string name="fmt_align_right">Jobbra igazítás</string>
 </resources>

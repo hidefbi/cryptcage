@@ -191,4 +191,10 @@
     <string name="action_focus">Режим фокусування</string>
     <string name="action_exitFocus">Вийти з режиму фокусування</string>
     <string name="action_preview">Попередній перегляд</string>
+    <string name="fmt_bold">Жирний</string>
+    <string name="fmt_italic">Курсив</string>
+    <string name="fmt_underline">Підкреслений</string>
+    <string name="fmt_strike">Закреслений</string>
+    <string name="fmt_align_left">Вирівняти ліворуч</string>
+    <string name="fmt_align_right">Вирівняти праворуч</string>
 </resources>
