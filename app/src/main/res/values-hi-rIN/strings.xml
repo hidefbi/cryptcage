@@ -197,4 +197,6 @@
     <string name="fmt_strike">आड़ी रेखा</string>
     <string name="fmt_align_left">बाईं ओर संरेखित</string>
     <string name="fmt_align_right">दाईं ओर संरेखित</string>
+    <string name="dialog_formatUpgrade_title">फ़ॉर्मैटिंग सहेजें?</string>
+    <string name="dialog_formatUpgrade_message">फ़ॉर्मैट वाले नोट्स के लिए डेटाबेस फ़ॉर्मैट 4 चाहिए। इसके बाद CryptCage के पुराने संस्करण यह डेटाबेस नहीं खोल पाएँगे। हो सके तो पहले बैकअप ले लें।</string>
 </resources>

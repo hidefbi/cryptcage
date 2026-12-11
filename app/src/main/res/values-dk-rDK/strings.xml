@@ -197,4 +197,6 @@
     <string name="fmt_strike">Gennemstreget</string>
     <string name="fmt_align_left">Venstrejuster</string>
     <string name="fmt_align_right">Højrejuster</string>
+    <string name="dialog_formatUpgrade_title">Gem formatering?</string>
+    <string name="dialog_formatUpgrade_message">Formaterede noter kræver databaseformat 4. Derefter kan ældre versioner af CryptCage ikke åbne denne database. Tag gerne en backup først.</string>
 </resources>

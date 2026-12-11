@@ -197,4 +197,6 @@
     <string name="fmt_strike">Doorgehaald</string>
     <string name="fmt_align_left">Links uitlijnen</string>
     <string name="fmt_align_right">Rechts uitlijnen</string>
+    <string name="dialog_formatUpgrade_title">Opmaak opslaan?</string>
+    <string name="dialog_formatUpgrade_message">Opgemaakte notities vereisen databaseformaat 4. Daarna kunnen oudere versies van CryptCage deze database niet meer openen. Maak eerst een back-up als je kunt.</string>
 </resources>

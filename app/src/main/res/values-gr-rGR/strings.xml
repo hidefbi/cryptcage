@@ -197,4 +197,6 @@
     <string name="fmt_strike">Διαγραφή</string>
     <string name="fmt_align_left">Αριστερή στοίχιση</string>
     <string name="fmt_align_right">Δεξιά στοίχιση</string>
+    <string name="dialog_formatUpgrade_title">Αποθήκευση μορφοποίησης;</string>
+    <string name="dialog_formatUpgrade_message">Οι μορφοποιημένες σημειώσεις χρειάζονται τη μορφή βάσης δεδομένων 4. Μετά από αυτό, οι παλαιότερες εκδόσεις του CryptCage δεν θα μπορούν να ανοίξουν αυτή τη βάση. Αν μπορείτε, δημιουργήστε πρώτα αντίγραφο ασφαλείας.</string>
 </resources>

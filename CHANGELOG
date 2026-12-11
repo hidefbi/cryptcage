@@ -1,7 +1,9 @@
 Unreleased
 
-* A format bar at the bottom: bold, italic, underline, strikethrough, and left or right alignment. The marks are hidden, and a second tap removes the style. Underline is ++text++, strikethrough is ~~text~~, and right alignment is a :right prefix on the line.
+* Format bar at the bottom for bold, italic, underline, strikethrough and left or right align. Marks stay hidden. You can still type `++underline++`, `~~strike~~` and `:right ` at the start of a line.
 * The Edit / Preview switch moved to the top bar, and the editor resizes when the keyboard opens.
+* Bold and italic can be combined on the same text. Notes with code or links stay in the plain Markdown editor.
+* Saving formatting for the first time moves the database to format 4. Older versions can't open it after that, so back up first.
 
 2.5.1 (versionCode 28)
 * The title is in a small card. Tags sit in a small box, with the plus button on the right.

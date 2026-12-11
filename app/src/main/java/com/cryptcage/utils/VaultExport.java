@@ -26,6 +26,8 @@ public final class VaultExport {
                     final VaultSession.Summary entry = source.summary(id);
                     if (entry.file) {
                         copy.addFile(entry.fileName, source.fileData(id));
+                    } else if (source.richStored(id)) {
+                        copy.addRich(entry.title, source.richBody(id), entry.tags);
                     } else {
                         copy.addNote(entry.title, source.body(id), entry.tags);
                     }

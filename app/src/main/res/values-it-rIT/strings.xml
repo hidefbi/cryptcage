@@ -198,4 +198,6 @@
     <string name="fmt_strike">Barrato</string>
     <string name="fmt_align_left">Allinea a sinistra</string>
     <string name="fmt_align_right">Allinea a destra</string>
+    <string name="dialog_formatUpgrade_title">Salvare la formattazione?</string>
+    <string name="dialog_formatUpgrade_message">Le note formattate richiedono il formato database 4. Dopo, le versioni precedenti di CryptCage non potranno aprire questo database. Se puoi, fai prima un backup.</string>
 </resources>

@@ -6,12 +6,12 @@ How CryptCage protects a database, and what it doesn't cover.
 
 A database is one file in the app's private storage. It holds the notes (title, body, tags, starred and read-only flags, and the manual order), the files added to them, and an index. Drafts of unsaved edits sit in a folder next to it, sealed with the database key. Nothing else goes to disk, and no file holds a readable copy of the password.
 
-## File format (version 3)
+## File format (version 3 and 4)
 
 | Offset | Size | Content |
 |---|---|---|
 | 0 | 4 | ASCII `CC3` and a zero byte |
-| 4 | 1 | format version, `3` |
+| 4 | 1 | format version, `3`, or `4` once the database has formatted notes |
 | 5 | 16 | random file id |
 | 21 | 4 | PBKDF2 iteration count, big endian |
 | 25 | 32 | random salt |
@@ -22,11 +22,15 @@ A database is one file in the app's private storage. It holds the notes (title, 
 
 The wrapping key is PBKDF2-HMAC-SHA256 of the password, using the salt and the iteration count. The data key encrypts the records. Records are stored in blocks of up to 4 MB of plaintext, each with its own random nonce.
 
+Formatted notes store a style for each character, so bold and italic can overlap. Plain notes stay the same.
+
+Version 4 has the same layout. The first formatted save switches the database to 4. Older apps can't open it, and you can't switch back. Back up first.
+
 Each header slot says where the current index is and which generation it belongs to, and it carries an HMAC-SHA256. A save appends the new records, flushes them, writes the other slot, and flushes again. On open, the valid slot with the higher generation wins. So an interrupted save leaves the old state in place.
 
 ## Keys and passwords
 
-The password is turned into UTF-8 bytes and run through PBKDF2-HMAC-SHA256 for 600,000 iterations, which gives a 256-bit key. The PIN uses the same count. A PIN set by an older version moves to 600,000 the next time it unlocks. The key stays in memory while the database is open, and it's wiped when the database locks. The password itself isn't kept once the key is derived.
+The password is turned into UTF-8 bytes and run through PBKDF2-HMAC-SHA256 for 600,000 iterations, which gives a 256-bit key. The PIN uses the same count. A PIN set by an older version moves to 600,000 the next time it unlocks. The key stays in memory while the database is open, and it's wiped when the database locks. The password itself isn't kept once the key is derived. The wrapping key also stays in memory while the database is open.
 
 New and export passwords must be at least 12 characters. They're also refused if they're a common word, a common word with digits or symbols around it, or they have a repeated character run, a counting run like 1234 or abcd, a keyboard row like qwer, or a block repeated over and over. Existing passwords aren't checked when they're used to open a database.
 
@@ -35,6 +39,8 @@ There's no recovery. A lost password means the notes can't be read.
 ## Older formats
 
 Version 1.x databases and the old single-file format (`NCP2`) aren't read by this version. The app has no code to convert them.
+
+Version 4 databases open only in apps that know version 4. Other version numbers are refused.
 
 ## Saves and locking
 

@@ -240,4 +240,6 @@
     <string name="fmt_strike">删除线</string>
     <string name="fmt_align_left">左对齐</string>
     <string name="fmt_align_right">右对齐</string>
+    <string name="dialog_formatUpgrade_title">保存格式？</string>
+    <string name="dialog_formatUpgrade_message">带格式的笔记需要数据库格式 4。之后旧版 CryptCage 将无法打开此数据库。如果可以，请先备份数据库。</string>
 </resources>

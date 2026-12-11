@@ -197,4 +197,6 @@
     <string name="fmt_strike">Přeškrtnutí</string>
     <string name="fmt_align_left">Zarovnat vlevo</string>
     <string name="fmt_align_right">Zarovnat vpravo</string>
+    <string name="dialog_formatUpgrade_title">Uložit formátování?</string>
+    <string name="dialog_formatUpgrade_message">Formátované poznámky vyžadují formát databáze 4. Poté starší verze CryptCage tuto databázi neotevřou. Pokud můžete, nejprve databázi zálohujte.</string>
 </resources>

@@ -15,11 +15,13 @@ public final class TextHistory {
         public final String text;
         public final int selectionStart;
         public final int selectionEnd;
+        public final RichText rich;
 
-        State(final String text, final int selectionStart, final int selectionEnd) {
+        State(final String text, final int selectionStart, final int selectionEnd, final RichText rich) {
             this.text = text;
             this.selectionStart = selectionStart;
             this.selectionEnd = selectionEnd;
+            this.rich = rich;
         }
     }
 
@@ -33,19 +35,28 @@ public final class TextHistory {
     private boolean grouping;
 
     public TextHistory(final String text) {
-        this.current = new State(text, text.length(), text.length());
+        this.current = new State(text, text.length(), text.length(), null);
     }
 
     public void reset(final String text, final int selectionStart, final int selectionEnd) {
+        reset(text, selectionStart, selectionEnd, null);
+    }
+
+    public void reset(final String text, final int selectionStart, final int selectionEnd, final RichText rich) {
         undoSteps.clear();
         redoSteps.clear();
-        current = new State(text, selectionStart, selectionEnd);
+        current = new State(text, selectionStart, selectionEnd, rich);
         grouping = false;
     }
 
     public void edited(final String text, final int selectionStart, final int selectionEnd, final long now) {
-        if (text.equals(current.text)) {
-            current = new State(text, selectionStart, selectionEnd);
+        edited(text, selectionStart, selectionEnd, now, null);
+    }
+
+    public void edited(final String text, final int selectionStart, final int selectionEnd, final long now,
+                       final RichText rich) {
+        if (text.equals(current.text) && sameRich(rich, current.rich)) {
+            current = new State(text, selectionStart, selectionEnd, rich);
             return;
         }
         final boolean single = Math.abs(text.length() - current.text.length()) == 1;
@@ -58,7 +69,7 @@ public final class TextHistory {
         }
         grouping = single;
         redoSteps.clear();
-        current = new State(text, selectionStart, selectionEnd);
+        current = new State(text, selectionStart, selectionEnd, rich);
         lastEdit = now;
     }
 
@@ -88,5 +99,9 @@ public final class TextHistory {
         current = redoSteps.remove(redoSteps.size() - 1);
         grouping = false;
         return current;
+    }
+
+    private static boolean sameRich(final RichText a, final RichText b) {
+        return a == null ? b == null : b != null && a.same(b);
     }
 }

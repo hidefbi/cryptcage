@@ -197,4 +197,6 @@
     <string name="fmt_strike">Tăiat</string>
     <string name="fmt_align_left">Aliniere la stânga</string>
     <string name="fmt_align_right">Aliniere la dreapta</string>
+    <string name="dialog_formatUpgrade_title">Salvezi formatarea?</string>
+    <string name="dialog_formatUpgrade_message">Notele formatate au nevoie de formatul de bază de date 4. După aceea, versiunile vechi de CryptCage nu vor mai putea deschide această bază. Dacă poți, fă mai întâi o copie de rezervă.</string>
 </resources>

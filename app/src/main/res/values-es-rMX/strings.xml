@@ -197,4 +197,6 @@
     <string name="fmt_strike">Tachado</string>
     <string name="fmt_align_left">Alinear a la izquierda</string>
     <string name="fmt_align_right">Alinear a la derecha</string>
+    <string name="dialog_formatUpgrade_title">¿Guardar el formato?</string>
+    <string name="dialog_formatUpgrade_message">Las notas con formato necesitan el formato de base de datos 4. Después, las versiones anteriores de CryptCage no podrán abrir esta base de datos. Si puedes, haz antes una copia de seguridad.</string>
 </resources>

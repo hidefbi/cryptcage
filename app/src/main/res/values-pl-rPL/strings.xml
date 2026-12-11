@@ -197,4 +197,6 @@
     <string name="fmt_strike">Przekreślenie</string>
     <string name="fmt_align_left">Wyrównaj do lewej</string>
     <string name="fmt_align_right">Wyrównaj do prawej</string>
+    <string name="dialog_formatUpgrade_title">Zapisać formatowanie?</string>
+    <string name="dialog_formatUpgrade_message">Sformatowane notatki wymagają formatu bazy danych 4. Potem starsze wersje CryptCage nie otworzą tej bazy. Jeśli możesz, najpierw zrób kopię zapasową.</string>
 </resources>

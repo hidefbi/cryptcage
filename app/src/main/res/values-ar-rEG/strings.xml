@@ -197,4 +197,6 @@
     <string name="fmt_strike">خط في المنتصف</string>
     <string name="fmt_align_left">محاذاة لليسار</string>
     <string name="fmt_align_right">محاذاة لليمين</string>
+    <string name="dialog_formatUpgrade_title">هل تريد حفظ التنسيق؟</string>
+    <string name="dialog_formatUpgrade_message">تحتاج الملاحظات المنسقة إلى تنسيق قاعدة البيانات 4. بعد ذلك لن تتمكن الإصدارات القديمة من CryptCage من فتح قاعدة البيانات هذه. انسخ قاعدة البيانات احتياطيا أولا إن أمكن.</string>
 </resources>

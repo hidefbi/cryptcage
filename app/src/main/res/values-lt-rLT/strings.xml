@@ -197,4 +197,6 @@
     <string name="fmt_strike">Perbraukimas</string>
     <string name="fmt_align_left">Lygiuoti į kairę</string>
     <string name="fmt_align_right">Lygiuoti į dešinę</string>
+    <string name="dialog_formatUpgrade_title">Įrašyti formatavimą?</string>
+    <string name="dialog_formatUpgrade_message">Formatuotoms užrašams reikia 4 duomenų bazės formato. Po to senesnės CryptCage versijos šios duomenų bazės neatvers. Jei galite, pirma padarykite atsarginę kopiją.</string>
 </resources>

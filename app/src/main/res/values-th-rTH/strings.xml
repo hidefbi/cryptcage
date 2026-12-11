@@ -197,4 +197,6 @@
     <string name="fmt_strike">ขีดฆ่า</string>
     <string name="fmt_align_left">จัดชิดซ้าย</string>
     <string name="fmt_align_right">จัดชิดขวา</string>
+    <string name="dialog_formatUpgrade_title">บันทึกการจัดรูปแบบหรือไม่</string>
+    <string name="dialog_formatUpgrade_message">โน้ตที่จัดรูปแบบต้องใช้รูปแบบฐานข้อมูล 4 หลังจากนี้ CryptCage รุ่นเก่าจะเปิดฐานข้อมูลนี้ไม่ได้ ถ้าทำได้ควรสำรองฐานข้อมูลก่อน</string>
 </resources>

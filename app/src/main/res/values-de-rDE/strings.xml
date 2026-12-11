@@ -197,4 +197,6 @@
     <string name="fmt_strike">Durchgestrichen</string>
     <string name="fmt_align_left">Linksbündig</string>
     <string name="fmt_align_right">Rechtsbündig</string>
+    <string name="dialog_formatUpgrade_title">Formatierung speichern?</string>
+    <string name="dialog_formatUpgrade_message">Formatierte Notizen brauchen das Datenbankformat 4. Danach können ältere Versionen von CryptCage diese Datenbank nicht mehr öffnen. Sichere die Datenbank nach Möglichkeit vorher.</string>
 </resources>

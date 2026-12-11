@@ -197,4 +197,6 @@
     <string name="fmt_strike">Áthúzás</string>
     <string name="fmt_align_left">Balra igazítás</string>
     <string name="fmt_align_right">Jobbra igazítás</string>
+    <string name="dialog_formatUpgrade_title">Mentsük a formázást?</string>
+    <string name="dialog_formatUpgrade_message">A formázott jegyzetekhez a 4-es adatbázisformátum kell. Ezután a CryptCage régebbi verziói nem nyitják meg ezt az adatbázist. Ha lehet, előbb készíts mentést.</string>
 </resources>

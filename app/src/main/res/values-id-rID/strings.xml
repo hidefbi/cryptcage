@@ -197,4 +197,6 @@
     <string name="fmt_strike">Coret</string>
     <string name="fmt_align_left">Rata kiri</string>
     <string name="fmt_align_right">Rata kanan</string>
+    <string name="dialog_formatUpgrade_title">Simpan pemformatan?</string>
+    <string name="dialog_formatUpgrade_message">Catatan berformat memerlukan format basis data 4. Setelah itu, versi CryptCage yang lebih lama tidak bisa membuka basis data ini. Cadangkan basis data dulu jika bisa.</string>
 </resources>

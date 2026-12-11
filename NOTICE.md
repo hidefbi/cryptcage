@@ -23,7 +23,7 @@ These are the changes hidefbi made in 2026, from the first import in this repo. 
 - Unused code, contributor names and developer links are removed. License and copyright notices are kept.
 - A long press on a note opens a menu: select, export, copy, read-only and delete. Drag to reorder. Read-only notes can't be changed, starred or deleted.
 - Editor preview for a small part of Markdown: headings, bold, italic, underline, strikethrough, inline code, code blocks, lists, quotes and dividers. The preview isn't saved. Links show as plain text.
-- A format bar at the bottom sets bold, italic, underline, strikethrough, and left or right alignment. The marks are hidden, so you see the style as you edit. Underline is `++text++`, strikethrough is `~~text~~`, and right alignment is a `:right ` prefix on the line. A second tap removes the style.
+- Format bar at the bottom for bold, italic, underline, strikethrough and alignment. Marks stay hidden.
 - Focus mode hides the toolbar and tags while editing. A small button at the top right turns it off.
 - Character and line counts, plus line numbers. Line numbers hide above 20,000 lines.
 - Undo and redo. Undo all goes back to the title, tags and body from when editing started, after a confirmation. Redo all brings them back until the next key press. Unsaved text is a draft sealed with the vault key, offered again when the note opens. Drafts save half a second after a change, and locking saves the current draft first. A note body can be at most 8 MB when written. KeePass files (.kdbx) can be stored as files.

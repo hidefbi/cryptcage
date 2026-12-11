@@ -197,4 +197,6 @@
     <string name="fmt_strike">Закреслений</string>
     <string name="fmt_align_left">Вирівняти ліворуч</string>
     <string name="fmt_align_right">Вирівняти праворуч</string>
+    <string name="dialog_formatUpgrade_title">Зберегти форматування?</string>
+    <string name="dialog_formatUpgrade_message">Відформатовані нотатки потребують формату бази даних 4. Після цього старі версії CryptCage не зможуть відкрити цю базу. Якщо можна, спершу зробіть резервну копію.</string>
 </resources>

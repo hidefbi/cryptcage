@@ -267,4 +267,6 @@
     <string name="fmt_strike">Strikethrough</string>
     <string name="fmt_align_left">Align left</string>
     <string name="fmt_align_right">Align right</string>
+    <string name="dialog_formatUpgrade_title">Save formatting?</string>
+    <string name="dialog_formatUpgrade_message">Formatted notes need database format 4. After this, older versions of CryptCage cannot open this database. Back up your database first if you can.</string>
 </resources>

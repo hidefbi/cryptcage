@@ -45,36 +45,6 @@ final class MarkupText {
         }
     }
 
-    static int[] toggle(final Editable text, final int from, final int to, final Mark mark) {
-        final int lo = lineStart(text, from);
-        final String line = text.subSequence(lo, lineEnd(text, from)).toString();
-        for (final Token token : MarkdownParser.tokens(line)) {
-            if (token.mark != mark) {
-                continue;
-            }
-            final int start = lo + token.start;
-            final int close = lo + token.close;
-            final int open = token.open;
-            final boolean inside = from >= start + open && to <= close;
-            final boolean around = from == start && to == close + open;
-            if (inside || around) {
-                text.delete(close, close + open);
-                text.delete(start, start + open);
-                return new int[] {
-                        from - removed(from, start, close, open),
-                        to - removed(to, start, close, open)};
-            }
-        }
-        final String marker = mark.marker;
-        text.insert(to, marker);
-        text.insert(from, marker);
-        return new int[] {from + marker.length(), to + marker.length()};
-    }
-
-    private static int removed(final int pos, final int start, final int close, final int open) {
-        return (pos >= start + open ? open : 0) + (pos >= close + open ? open : 0);
-    }
-
     private static void styleLine(final Editable text, final String line, final int at) {
         final int after = Math.min(at + line.length() + 1, text.length());
         if (line.startsWith(MarkdownParser.RIGHT)) {

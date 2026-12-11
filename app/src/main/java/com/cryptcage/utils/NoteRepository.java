@@ -39,10 +39,11 @@ final class NoteRepository implements AutoCloseable {
 
     static final int KIND_NOTE = 0;
     static final int KIND_FILE = 1;
+    static final int KIND_NOTE_RICH = 2;
 
     static final class Entry {
         final long id;
-        final int kind;
+        int kind;
         String title;
         String tags;
         String fileName;
@@ -117,7 +118,7 @@ final class NoteRepository implements AutoCloseable {
         final Entry source = find(id);
         final long copyId = source.isFile()
                 ? put(null, KIND_FILE, title, "", title, readFile(id))
-                : put(null, KIND_NOTE, title, source.tags, null, bytes(readBody(id)));
+                : put(null, source.kind, title, source.tags, null, readBlocks(source.blocks));
         final List<Entry> ordered = orderedEntries();
         ordered.remove(entries.get(copyId));
         ordered.add(ordered.indexOf(source) + 1, entries.get(copyId));
@@ -173,6 +174,31 @@ final class NoteRepository implements AutoCloseable {
         put(requireWritable(id, KIND_NOTE), KIND_NOTE, title, tags, null, bytes(body));
     }
 
+    long addRich(final String title, final byte[] rich, final String tags) throws StoreException {
+        upgradeFormat();
+        return put(null, KIND_NOTE_RICH, title, tags, null, rich);
+    }
+
+    void updateRich(final long id, final String title, final byte[] rich, final String tags)
+            throws StoreException {
+        final Entry entry = find(id);
+        if (entry.isFile()) {
+            throw new StoreException(StoreException.Reason.BAD_ARGUMENT, "entry " + id + " is a file");
+        }
+        if (entry.readOnly) {
+            throw new StoreException(StoreException.Reason.BAD_ARGUMENT, "entry " + id + " is read-only");
+        }
+        upgradeFormat();
+        put(entry, KIND_NOTE_RICH, title, tags, null, rich);
+    }
+
+    private void upgradeFormat() throws StoreException {
+        if (!store.rich()) {
+            commit();
+            store = store.upgrade();
+        }
+    }
+
     long addFile(final String name, final byte[] data) throws StoreException {
         checkFile(name, data);
         return put(null, KIND_FILE, name, "", name, data);
@@ -209,7 +235,31 @@ final class NoteRepository implements AutoCloseable {
         if (entry.isFile()) {
             throw new StoreException(StoreException.Reason.BAD_ARGUMENT, "entry " + id + " is a file");
         }
-        return new String(readBlocks(entry.blocks), StandardCharsets.UTF_8);
+        final byte[] raw = readBlocks(entry.blocks);
+        if (entry.kind == KIND_NOTE_RICH) {
+            return decodeRich(raw).toMarkdown();
+        }
+        return new String(raw, StandardCharsets.UTF_8);
+    }
+
+    RichText readRich(final long id) throws StoreException {
+        final Entry entry = find(id);
+        if (entry.isFile()) {
+            throw new StoreException(StoreException.Reason.BAD_ARGUMENT, "entry " + id + " is a file");
+        }
+        final byte[] raw = readBlocks(entry.blocks);
+        if (entry.kind == KIND_NOTE_RICH) {
+            return decodeRich(raw);
+        }
+        return RichText.lossless(new String(raw, StandardCharsets.UTF_8));
+    }
+
+    private static RichText decodeRich(final byte[] raw) throws StoreException {
+        try {
+            return RichText.decode(raw);
+        } catch (IOException e) {
+            throw corrupt("rich text");
+        }
     }
 
     byte[] readFile(final long id) throws StoreException {
@@ -265,6 +315,10 @@ final class NoteRepository implements AutoCloseable {
     boolean needsCompaction() throws StoreException {
         final long waste = store.fileBytes() - store.liveBytes();
         return waste > COMPACT_MIN_WASTE && waste > store.liveBytes();
+    }
+
+    boolean rich() {
+        return store.rich();
     }
 
     void compact() throws StoreException {
@@ -332,6 +386,7 @@ final class NoteRepository implements AutoCloseable {
             entries.put(target.id, target);
         } else {
             target = existing;
+            target.kind = kind;
             target.title = cleanTitle;
             target.tags = cleanTags;
             target.fileName = cleanName;
@@ -458,7 +513,9 @@ final class NoteRepository implements AutoCloseable {
                 final long id = in.readLong();
                 final int kind = in.readUnsignedByte();
                 final int flags = in.readUnsignedByte();
-                if ((kind != KIND_NOTE && kind != KIND_FILE) || id < 1 || id >= nextEntry) {
+                final boolean known = kind == KIND_NOTE || kind == KIND_FILE
+                        || (kind == KIND_NOTE_RICH && store.rich());
+                if (!known || id < 1 || id >= nextEntry) {
                     throw corrupt("entry header");
                 }
                 final Entry entry = new Entry(id, kind, readString(in), readString(in), readString(in));

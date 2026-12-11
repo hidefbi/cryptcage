@@ -196,6 +196,43 @@ public final class VaultSession implements AutoCloseable {
         }
     }
 
+    public synchronized boolean richVault() {
+        return !closed && repo.rich();
+    }
+
+    public synchronized boolean richStored(final long id) throws VaultException {
+        return entry(id).kind == NoteRepository.KIND_NOTE_RICH;
+    }
+
+    public synchronized RichText richBody(final long id) throws VaultException {
+        try {
+            return live().readRich(id);
+        } catch (StoreException e) {
+            throw translate(e);
+        }
+    }
+
+    public synchronized long addRich(final String title, final RichText rich, final String tags)
+            throws VaultException {
+        final byte[] data = encodeRich(rich);
+        try {
+            return live().addRich(title, data, tags);
+        } catch (StoreException e) {
+            throw translate(e);
+        }
+    }
+
+    public synchronized void updateRich(final long id, final String title, final RichText rich, final String tags)
+            throws VaultException {
+        final byte[] data = encodeRich(rich);
+        try {
+            live().updateRich(id, title, data, tags);
+        } catch (StoreException e) {
+            throw translate(e);
+        }
+        remember();
+    }
+
     public synchronized long addFile(final String name, final byte[] data) throws VaultException {
         checkFileSize(data);
         try {
@@ -410,6 +447,19 @@ public final class VaultSession implements AutoCloseable {
         } catch (StoreException e) {
             throw translate(e);
         }
+    }
+
+    private static byte[] encodeRich(final RichText rich) throws VaultException {
+        final byte[] data;
+        try {
+            data = rich.encode();
+        } catch (IOException e) {
+            throw new VaultException(VaultException.Reason.INTERNAL, e);
+        }
+        if (data.length > MAX_NOTE_BYTES) {
+            throw new VaultException(VaultException.Reason.TOO_LARGE, null);
+        }
+        return data;
     }
 
     private static void checkNoteSize(final String body) throws VaultException {

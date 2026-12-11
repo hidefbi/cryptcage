@@ -197,4 +197,6 @@
     <string name="fmt_strike">取り消し線</string>
     <string name="fmt_align_left">左揃え</string>
     <string name="fmt_align_right">右揃え</string>
+    <string name="dialog_formatUpgrade_title">書式を保存しますか？</string>
+    <string name="dialog_formatUpgrade_message">書式付きのメモにはデータベース形式 4 が必要です。この後、古いバージョンの CryptCage ではこのデータベースを開けなくなります。可能なら先にバックアップを取ってください。</string>
 </resources>

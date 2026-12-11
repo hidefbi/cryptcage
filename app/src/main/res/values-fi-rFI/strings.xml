@@ -197,4 +197,6 @@
     <string name="fmt_strike">Yliviivaus</string>
     <string name="fmt_align_left">Tasaus vasemmalle</string>
     <string name="fmt_align_right">Tasaus oikealle</string>
+    <string name="dialog_formatUpgrade_title">Tallennetaanko muotoilu?</string>
+    <string name="dialog_formatUpgrade_message">Muotoillut muistiinpanot vaativat tietokantamuodon 4. Sen jälkeen vanhemmat CryptCage-versiot eivät voi avata tätä tietokantaa. Varmuuskopioi tietokanta ensin, jos voit.</string>
 </resources>

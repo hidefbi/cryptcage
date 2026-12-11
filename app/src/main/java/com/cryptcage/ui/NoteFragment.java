@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -21,6 +20,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.Editable;
+import android.text.SpannableStringBuilder;
 import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -50,6 +50,9 @@ import com.cryptcage.utils.DraftStore;
 import com.cryptcage.utils.FileTypes;
 import com.cryptcage.utils.MarkdownParser;
 import com.cryptcage.utils.MarkdownParser.Mark;
+import com.cryptcage.utils.MarkupEdit;
+import com.cryptcage.utils.RichEdit;
+import com.cryptcage.utils.RichText;
 import com.cryptcage.utils.TagText;
 import com.cryptcage.utils.TextHistory;
 import com.cryptcage.utils.TextStats;
@@ -80,6 +83,7 @@ public class NoteFragment extends Fragment {
     private static final String STATE_TITLE = "title";
     private static final String STATE_TAGS = "tags";
     private static final String STATE_BODY = "body";
+    private static final String STATE_RICH = "rich";
 
     private long noteId;
     private boolean twoPane;
@@ -117,6 +121,11 @@ public class NoteFragment extends Fragment {
     private boolean focusMode;
     private View focusBar;
     private boolean previewing;
+    private RichEdit rich;
+    private RichText originalRich;
+    private RichText editStartRich;
+    private RichText beforeUndoAllRich;
+    private boolean richStored;
     private View bodyRow;
     private TextView previewView;
     private View bottomBar;
@@ -133,6 +142,8 @@ public class NoteFragment extends Fragment {
         boolean starred;
         boolean readOnly;
         byte[] data;
+        RichText richBody;
+        boolean richStored;
         String title;
         String tags;
         String body;
@@ -322,7 +333,9 @@ public class NoteFragment extends Fragment {
         originalData = in.data;
         originalTitle = in.title;
         originalTags = in.tags;
-        originalBody = in.body;
+        originalBody = in.richBody == null ? in.body : in.richBody.text();
+        originalRich = in.richBody;
+        richStored = in.richStored;
         tagInput.setAdapter(new ArrayAdapter<>(requireContext(),
                 android.R.layout.simple_dropdown_item_1line, in.knownTags));
         final Bundle restore = pendingRestore;
@@ -352,7 +365,7 @@ public class NoteFragment extends Fragment {
     private void restoreFields(final Bundle state) {
         titleField.setText(state.getString(STATE_TITLE, ""));
         tagsField.setText(state.getString(STATE_TAGS, ""));
-        bodyField.setText(state.getString(STATE_BODY, ""));
+        loadBody(restoredModel(state.getByteArray(STATE_RICH)), state.getString(STATE_BODY, ""));
     }
 
     @Override
@@ -363,6 +376,9 @@ public class NoteFragment extends Fragment {
             outState.putString(STATE_TITLE, titleField.getText().toString());
             outState.putString(STATE_TAGS, tagsField.getText().toString());
             outState.putString(STATE_BODY, bodyField.getText().toString());
+            if (rich != null) {
+                outState.putByteArray(STATE_RICH, richBytes());
+            }
         }
     }
 
@@ -419,6 +435,8 @@ public class NoteFragment extends Fragment {
                 in.title = nullToEmpty(note.title);
                 in.tags = nullToEmpty(note.tags);
                 in.body = session.vault.body(id);
+                in.richBody = session.vault.richBody(id);
+                in.richStored = session.vault.richStored(id);
             }
             in.knownTags = new ArrayList<>(session.vault.tagCounts().keySet());
             return in;
@@ -437,7 +455,7 @@ public class NoteFragment extends Fragment {
         tagsView.setText(originalTags);
         tagsView.setVisibility(originalTags.isEmpty() ? View.GONE : View.VISIBLE);
         final String body = canView ? originalBody : "";
-        bodyView.setText(body);
+        bodyView.setText(originalRich != null && canView ? styled(originalRich) : body);
         bodyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize());
         bodyView.setVisibility(body.isEmpty() ? View.GONE : View.VISIBLE);
         if (!canView) {
@@ -460,10 +478,12 @@ public class NoteFragment extends Fragment {
         replaying = true;
         titleField.setText(originalTitle);
         tagsField.setText(originalTags);
-        bodyField.setText(originalBody);
+        loadBody(bodyModelForEdit(), originalBody);
         replaying = false;
         editStart = currentTexts();
+        editStartRich = snapshot();
         beforeUndoAll = null;
+        beforeUndoAllRich = null;
         resetHistories();
         titleField.setHint(getString(fileMode ? R.string.file_hint_name : R.string.hint_field_title));
         tagsLayout.setVisibility(fileMode ? View.GONE : View.VISIBLE);
@@ -577,7 +597,8 @@ public class NoteFragment extends Fragment {
         return !originalTitle.equals(titleField.getText().toString())
                 || !originalTags.equals(tagsField.getText().toString())
                 || !tagInput.getText().toString().trim().isEmpty()
-                || !originalBody.equals(bodyField.getText().toString());
+                || !originalBody.equals(bodyField.getText().toString())
+                || (rich != null && !sameRich(rich.text(), originalRich == null ? RichText.plain(originalBody) : originalRich));
     }
 
     private void save() {
@@ -591,22 +612,38 @@ public class NoteFragment extends Fragment {
         if (fileMode) {
             saveFile(session, title, body);
         } else {
-            saveNote(session, title, body, tagsField.getText().toString());
+            saveNote(session, title, tagsField.getText().toString());
         }
     }
 
-    private void saveNote(final App.Session session, final String title, final String body, final String tags) {
-        if (body.getBytes(StandardCharsets.UTF_8).length > VaultSession.MAX_NOTE_BYTES) {
+    private void saveNote(final App.Session session, final String title, final String tags) {
+        final boolean asRich = rich != null && (richStored || rich.text().styled());
+        if (asRich && !session.vault.richVault()) {
+            confirmFormatUpgrade(() -> storeNote(session, title, tags, true));
+            return;
+        }
+        storeNote(session, title, tags, asRich);
+    }
+
+    private void storeNote(final App.Session session, final String title, final String tags, final boolean asRich) {
+        final String body = asRich ? null : rich == null
+                ? bodyField.getText().toString() : rich.text().toMarkdown();
+        if (body != null && body.getBytes(StandardCharsets.UTF_8).length > VaultSession.MAX_NOTE_BYTES) {
             toast(R.string.toast_noteTooLarge);
             return;
         }
+        final RichText model = asRich ? rich.text() : null;
         final long previous = noteId;
         final long id;
         try {
             if (noteId < 0) {
-                id = session.vault.addNote(title, body, tags);
+                id = asRich ? session.vault.addRich(title, model, tags) : session.vault.addNote(title, body, tags);
             } else {
-                session.vault.updateNote(noteId, title, body, tags);
+                if (asRich) {
+                    session.vault.updateRich(noteId, title, model, tags);
+                } else {
+                    session.vault.updateNote(noteId, title, body, tags);
+                }
                 id = noteId;
             }
         } catch (VaultException e) {
@@ -614,11 +651,22 @@ public class NoteFragment extends Fragment {
             return;
         }
         noteId = id;
+        richStored = asRich;
         originalTitle = title;
         originalTags = tags;
-        originalBody = body;
+        originalBody = rich == null ? body : rich.text().text();
+        originalRich = snapshot();
         discardDrafts(previous, id);
         finishSaved(id);
+    }
+
+    private void confirmFormatUpgrade(final Runnable proceed) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.dialog_formatUpgrade_title)
+                .setMessage(R.string.dialog_formatUpgrade_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.action_save, (dialog, which) -> proceed.run())
+                .show();
     }
 
     private void saveFile(final App.Session session, final String title, final String body) {
@@ -736,37 +784,18 @@ public class NoteFragment extends Fragment {
     }
 
     private void wrapSelection(final Mark mark) {
+        if (rich != null) {
+            toggleRich(richBit(mark));
+            return;
+        }
         final Editable text = bodyField.getText();
         final int lo = Math.max(0, Math.min(bodyField.getSelectionStart(), bodyField.getSelectionEnd()));
         final int hi = Math.max(0, Math.max(bodyField.getSelectionStart(), bodyField.getSelectionEnd()));
-        final String all = text.toString();
-        final List<int[]> parts = new ArrayList<>();
-        int from = lo;
-        while (true) {
-            final int nl = all.indexOf('\n', from);
-            final int to = nl < 0 || nl > hi ? hi : nl;
-            parts.add(new int[] {from, to});
-            if (to == hi) {
-                break;
-            }
-            from = to + 1;
+        final MarkupEdit.Plan plan = MarkupEdit.plan(text.toString(), lo, hi, mark);
+        for (final MarkupEdit.Edit edit : plan.edits) {
+            text.replace(edit.at, edit.at + edit.remove, edit.insert);
         }
-        int selFrom = -1;
-        int selTo = -1;
-        for (int i = parts.size() - 1; i >= 0; i--) {
-            final int[] part = parts.get(i);
-            if (part[0] == part[1] && parts.size() > 1) {
-                continue;
-            }
-            final int[] moved = MarkupText.toggle(text, part[0], part[1], mark);
-            if (selTo < 0) {
-                selTo = moved[1];
-            }
-            selFrom = moved[0];
-        }
-        if (selTo >= 0) {
-            bodyField.setSelection(selFrom, selTo);
-        }
+        bodyField.setSelection(plan.selFrom, plan.selTo);
     }
 
     private TextWatcher markupWatcher() {
@@ -782,16 +811,117 @@ public class NoteFragment extends Fragment {
             public void onTextChanged(final CharSequence s, final int start, final int before, final int count) {
                 changedStart = start;
                 changedEnd = start + count;
+                if (rich != null && !replaying) {
+                    rich.input(start, start + before, s.subSequence(start, start + count));
+                }
             }
 
             @Override
             public void afterTextChanged(final Editable s) {
-                MarkupText.restyle(s, changedStart, changedEnd);
+                if (rich == null) {
+                    MarkupText.restyle(s, changedStart, changedEnd);
+                } else if (!replaying) {
+                    RichSpans.apply(s, rich.text(), changedStart, changedEnd);
+                }
             }
         };
     }
 
+    private void loadBody(final RichText model, final String plain) {
+        final boolean was = replaying;
+        replaying = true;
+        rich = model == null ? null : new RichEdit(model);
+        bodyField.setText(model == null ? plain : model.text());
+        if (model != null) {
+            RichSpans.apply(bodyField.getText(), model);
+        }
+        replaying = was;
+    }
+
+    private RichText bodyModelForEdit() {
+        if (fileMode) {
+            return null;
+        }
+        if (noteId < 0) {
+            return RichText.plain(originalBody);
+        }
+        return originalRich == null ? null : originalRich.copy();
+    }
+
+    private RichText snapshot() {
+        return rich == null ? null : rich.text().copy();
+    }
+
+    private RichText currentRich() {
+        return rich == null ? null : rich.text();
+    }
+
+    private static boolean sameRich(final RichText a, final RichText b) {
+        return a == null ? b == null : b != null && a.same(b);
+    }
+
+    private static RichText restoredModel(final byte[] raw) {
+        if (raw == null) {
+            return null;
+        }
+        try {
+            return RichText.decode(raw);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private byte[] richBytes() {
+        try {
+            return rich.text().encode();
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private CharSequence styled(final RichText model) {
+        final SpannableStringBuilder out = new SpannableStringBuilder(model.text());
+        RichSpans.apply(out, model);
+        return out;
+    }
+
+    private static int richBit(final Mark mark) {
+        switch (mark) {
+            case BOLD:
+                return RichText.BOLD;
+            case ITALIC:
+                return RichText.ITALIC;
+            case UNDERLINE:
+                return RichText.UNDERLINE;
+            default:
+                return RichText.STRIKE;
+        }
+    }
+
+    private void toggleRich(final int bit) {
+        final int lo = Math.max(0, Math.min(bodyField.getSelectionStart(), bodyField.getSelectionEnd()));
+        final int hi = Math.max(0, Math.max(bodyField.getSelectionStart(), bodyField.getSelectionEnd()));
+        rich.toggle(lo, hi, bit);
+        if (lo < hi) {
+            RichSpans.apply(bodyField.getText(), rich.text(), lo, hi);
+        }
+        onFieldEdited(FIELD_BODY, bodyField);
+    }
+
+    private void alignRich(final boolean right) {
+        final int lo = Math.max(0, Math.min(bodyField.getSelectionStart(), bodyField.getSelectionEnd()));
+        final int hi = Math.max(0, Math.max(bodyField.getSelectionStart(), bodyField.getSelectionEnd()));
+        rich.align(lo, hi, right);
+        RichSpans.apply(bodyField.getText(), rich.text(), lo, hi);
+        onFieldEdited(FIELD_BODY, bodyField);
+        refreshAlign();
+    }
+
     private void alignSelection(final boolean right) {
+        if (rich != null) {
+            alignRich(right);
+            return;
+        }
         final Editable text = bodyField.getText();
         final String all = text.toString();
         final int lo = Math.min(bodyField.getSelectionStart(), bodyField.getSelectionEnd());
@@ -819,6 +949,17 @@ public class NoteFragment extends Fragment {
     }
 
     private void refreshAlign() {
+        if (rich != null) {
+            final RichText model = rich.text();
+            final String plain = model.text();
+            final int at = clamp(Math.min(bodyField.getSelectionStart(), bodyField.getSelectionEnd()), plain.length());
+            final int line = plain.lastIndexOf('\n', at - 1) + 1;
+            final boolean right = line < plain.length() && plain.charAt(line) != '\n'
+                    && (model.style(line) & RichText.RIGHT) != 0;
+            alignRight.setActivated(right);
+            alignLeft.setActivated(!right);
+            return;
+        }
         final String all = bodyField.getText().toString();
         final int at = Math.min(bodyField.getSelectionStart(), bodyField.getSelectionEnd());
         final int from = all.lastIndexOf('\n', at - 1) + 1;
@@ -836,7 +977,8 @@ public class NoteFragment extends Fragment {
     private void setPreview(final boolean on) {
         previewing = on && editing;
         if (previewing) {
-            previewView.setText(MarkdownPreview.render(requireContext(), bodyField.getText().toString()));
+            previewView.setText(MarkdownPreview.render(requireContext(),
+                    rich == null ? bodyField.getText().toString() : rich.text().toMarkdown()));
         }
         updateToolbar();
     }
@@ -1016,7 +1158,8 @@ public class NoteFragment extends Fragment {
         lastField = index;
         beforeUndoAll = null;
         histories[index].edited(field.getText().toString(), Math.max(0, field.getSelectionStart()),
-                Math.max(0, field.getSelectionEnd()), SystemClock.uptimeMillis());
+                Math.max(0, field.getSelectionEnd()), SystemClock.uptimeMillis(),
+                index == FIELD_BODY ? snapshot() : null);
         updateUndoItems();
         scheduleDraft();
         if (index == FIELD_BODY) {
@@ -1027,7 +1170,7 @@ public class NoteFragment extends Fragment {
     private void resetHistories() {
         histories[FIELD_TITLE].reset(titleField.getText().toString(), titleField.length(), titleField.length());
         histories[FIELD_TAGS].reset(tagsField.getText().toString(), tagsField.length(), tagsField.length());
-        histories[FIELD_BODY].reset(bodyField.getText().toString(), bodyField.length(), bodyField.length());
+        histories[FIELD_BODY].reset(bodyField.getText().toString(), bodyField.length(), bodyField.length(), snapshot());
         lastField = FIELD_BODY;
         updateUndoItems();
     }
@@ -1085,11 +1228,12 @@ public class NoteFragment extends Fragment {
             return;
         }
         final String[] now = currentTexts();
-        if (Arrays.equals(now, editStart)) {
+        if (Arrays.equals(now, editStart) && sameRich(currentRich(), editStartRich)) {
             return;
         }
         beforeUndoAll = now;
-        setTexts(editStart);
+        beforeUndoAllRich = snapshot();
+        setTexts(editStart, editStartRich);
     }
 
     private void redoAll() {
@@ -1097,15 +1241,17 @@ public class NoteFragment extends Fragment {
             return;
         }
         final String[] before = beforeUndoAll;
+        final RichText beforeRich = beforeUndoAllRich;
         beforeUndoAll = null;
-        setTexts(before);
+        beforeUndoAllRich = null;
+        setTexts(before, beforeRich);
     }
 
-    private void setTexts(final String[] texts) {
+    private void setTexts(final String[] texts, final RichText model) {
         replaying = true;
         titleField.setText(texts[FIELD_TITLE]);
         tagsField.setText(texts[FIELD_TAGS]);
-        bodyField.setText(texts[FIELD_BODY]);
+        loadBody(model == null ? null : model.copy(), texts[FIELD_BODY]);
         replaying = false;
         resetHistories();
         updateStats();
@@ -1125,7 +1271,13 @@ public class NoteFragment extends Fragment {
         }
         final EditText field = fieldAt(lastField);
         replaying = true;
+        if (field == bodyField && rich != null) {
+            rich = new RichEdit(state.rich == null ? RichText.plain(state.text) : state.rich.copy());
+        }
         field.setText(state.text);
+        if (field == bodyField && rich != null) {
+            RichSpans.apply(bodyField.getText(), rich.text());
+        }
         replaying = false;
         final int length = state.text.length();
         field.setSelection(clamp(state.selectionStart, length), clamp(state.selectionEnd, length));
@@ -1166,6 +1318,7 @@ public class NoteFragment extends Fragment {
         final String title = titleField.getText().toString();
         final String tags = tagsField.getText().toString();
         final String body = bodyField.getText().toString();
+        final RichText model = snapshot();
         final boolean changed = isChanged();
         if (changed && body.getBytes(StandardCharsets.UTF_8).length > VaultSession.MAX_NOTE_BYTES) {
             return;
@@ -1177,7 +1330,8 @@ public class NoteFragment extends Fragment {
             final DraftStore store = new DraftStore(dir);
             try {
                 if (changed) {
-                    store.save(name, session.vault.sealDraft(new Draft(id, title, tags, body).encode()));
+                    store.save(name, session.vault.sealDraft(
+                            new Draft(id, title, tags, body, model == null ? null : model.encode()).encode()));
                 } else {
                     store.delete(name);
                 }
@@ -1220,7 +1374,8 @@ public class NoteFragment extends Fragment {
     private void showDraftDialog(final Draft draft) {
         if (draft.title.equals(titleField.getText().toString())
                 && draft.tags.equals(tagsField.getText().toString())
-                && draft.body.equals(bodyField.getText().toString())) {
+                && draft.body.equals(bodyField.getText().toString())
+                && sameRich(draft.model(), currentRich())) {
             return;
         }
         new AlertDialog.Builder(requireContext())
@@ -1237,7 +1392,11 @@ public class NoteFragment extends Fragment {
         }
         titleField.setText(draft.title);
         tagsField.setText(draft.tags);
-        bodyField.setText(draft.body);
+        RichText model = draft.model();
+        if (model == null && rich != null) {
+            model = RichText.plain(draft.body);
+        }
+        loadBody(model, draft.body);
         updateStats();
         scheduleDraft();
     }

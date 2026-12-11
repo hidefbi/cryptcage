@@ -34,6 +34,7 @@ final class BlockStore implements AutoCloseable {
 
     private static final byte[] MAGIC = {'C', 'C', '3', 0};
     private static final int VERSION = 3;
+    private static final int VERSION_RICH = 4;
 
     private static final int PROLOGUE_BYTES = 128;
     private static final int OFF_VERSION = 4;
@@ -69,6 +70,8 @@ final class BlockStore implements AutoCloseable {
     private byte[] payload = new byte[0];
     private long generation;
     private int iterations;
+    private int version = VERSION;
+    private byte[] kek;
     private boolean closed;
     private boolean pending;
     private List<byte[]> nonceLog;
@@ -122,15 +125,19 @@ final class BlockStore implements AutoCloseable {
         }
         final byte[] fileId = Cryptox.randomBytes(FILE_ID_BYTES);
         final byte[] dataKey = Cryptox.randomBytes(Cryptox.KEY_BYTES);
+        final byte[] salt = Cryptox.randomBytes(Cryptox.SALT_BYTES);
+        byte[] kek = null;
         RandomAccessFile raf = null;
         try {
-            final byte[] prologue = buildPrologue(fileId, iterations, password, dataKey);
+            kek = Cryptox.pbkdf2Sha256(password, salt, iterations);
+            final byte[] prologue = buildPrologue(fileId, iterations, salt, kek, dataKey, VERSION);
             raf = new RandomAccessFile(file, "rw");
             raf.write(prologue);
             raf.write(new byte[DATA_START - PROLOGUE_BYTES]);
             raf.getFD().sync();
 
             final BlockStore store = withDataKey(raf, file, fileId, dataKey);
+            store.kek = kek.clone();
             store.commit(new byte[0]);
             return store;
         } catch (GeneralSecurityException e) {
@@ -144,6 +151,9 @@ final class BlockStore implements AutoCloseable {
             throw e;
         } finally {
             Arrays.fill(dataKey, (byte) 0);
+            if (kek != null) {
+                Arrays.fill(kek, (byte) 0);
+            }
         }
     }
 
@@ -178,7 +188,7 @@ final class BlockStore implements AutoCloseable {
                     throw new StoreException(Reason.NOT_A_STORE, "magic");
                 }
             }
-            if (prologue[OFF_VERSION] != VERSION) {
+            if (prologue[OFF_VERSION] != VERSION && prologue[OFF_VERSION] != VERSION_RICH) {
                 throw new StoreException(Reason.NOT_A_STORE, "version");
             }
             final int iterations = ByteBuffer.wrap(prologue).getInt(OFF_ITERATIONS);
@@ -195,6 +205,8 @@ final class BlockStore implements AutoCloseable {
             final byte[] fileId = Arrays.copyOfRange(prologue, OFF_FILE_ID, OFF_FILE_ID + FILE_ID_BYTES);
             final BlockStore store = withDataKey(raf, file, fileId, dataKey);
             store.iterations = iterations;
+            store.version = prologue[OFF_VERSION];
+            store.kek = kek.clone();
             store.load();
             opened = true;
             return store;
@@ -324,19 +336,42 @@ final class BlockStore implements AutoCloseable {
     BlockStore compact() throws StoreException {
         ensureOpen();
         requireCommitted();
-        return rewrite(readPrologue());
+        return rewrite(readPrologue(), kek);
     }
 
     BlockStore rekey(final char[] password) throws StoreException {
         ensureOpen();
         requireCommitted();
-        final byte[] prologue;
+        final byte[] salt = Cryptox.randomBytes(Cryptox.SALT_BYTES);
+        byte[] newKek = null;
         try {
-            prologue = buildPrologue(fileId, Cryptox.DEFAULT_ITERATIONS, password, dataKey);
+            newKek = Cryptox.pbkdf2Sha256(password, salt, Cryptox.DEFAULT_ITERATIONS);
+            final byte[] prologue = buildPrologue(fileId, Cryptox.DEFAULT_ITERATIONS, salt, newKek, dataKey, version);
+            return rewrite(prologue, newKek);
+        } catch (GeneralSecurityException e) {
+            throw new StoreException(Reason.INTERNAL, "key setup failed");
+        } finally {
+            if (newKek != null) {
+                Arrays.fill(newKek, (byte) 0);
+            }
+        }
+    }
+
+    BlockStore upgrade() throws StoreException {
+        ensureOpen();
+        requireCommitted();
+        final byte[] prologue = readPrologue();
+        prologue[OFF_VERSION] = (byte) VERSION_RICH;
+        try {
+            sealWrap(prologue, kek, dataKey);
         } catch (GeneralSecurityException e) {
             throw new StoreException(Reason.INTERNAL, "key setup failed");
         }
-        return rewrite(prologue);
+        return rewrite(prologue, kek);
+    }
+
+    boolean rich() {
+        return version == VERSION_RICH;
     }
 
     @Override
@@ -348,6 +383,9 @@ final class BlockStore implements AutoCloseable {
         Arrays.fill(dataKey, (byte) 0);
         Arrays.fill(blockKey, (byte) 0);
         Arrays.fill(macKey, (byte) 0);
+        if (kek != null) {
+            Arrays.fill(kek, (byte) 0);
+        }
         // The saved index is decrypted text (titles, tags, file names), so it goes too.
         Arrays.fill(payload, (byte) 0);
         payload = new byte[0];
@@ -385,7 +423,7 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    private BlockStore rewrite(final byte[] prologue) throws StoreException {
+    private BlockStore rewrite(final byte[] prologue, final byte[] wrapKey) throws StoreException {
         final File tmp = new File(path.getParentFile(), "." + path.getName() + ".compact");
         if (tmp.exists() && !tmp.delete()) {
             throw new StoreException(Reason.IO, "could not clear an old temporary file");
@@ -406,6 +444,8 @@ final class BlockStore implements AutoCloseable {
         } catch (IOException e) {
             throw new StoreException(Reason.IO, e.getMessage());
         }
+        fresh.version = prologue[OFF_VERSION];
+        fresh.kek = wrapKey.clone();
         try {
             fresh.load();
         } catch (IOException | GeneralSecurityException e) {
@@ -598,27 +638,23 @@ final class BlockStore implements AutoCloseable {
         }
     }
 
-    private static byte[] buildPrologue(final byte[] fileId, final int iterations, final char[] password,
-                                        final byte[] dataKey) throws GeneralSecurityException {
-        final byte[] salt = Cryptox.randomBytes(Cryptox.SALT_BYTES);
+    private static byte[] buildPrologue(final byte[] fileId, final int iterations, final byte[] salt,
+                                        final byte[] kek, final byte[] dataKey, final int version)
+            throws GeneralSecurityException {
         final byte[] prologue = new byte[PROLOGUE_BYTES];
         System.arraycopy(MAGIC, 0, prologue, 0, MAGIC.length);
-        prologue[OFF_VERSION] = (byte) VERSION;
+        prologue[OFF_VERSION] = (byte) version;
         System.arraycopy(fileId, 0, prologue, OFF_FILE_ID, FILE_ID_BYTES);
         ByteBuffer.wrap(prologue).putInt(OFF_ITERATIONS, iterations);
         System.arraycopy(salt, 0, prologue, OFF_SALT, salt.length);
-
-        byte[] kek = null;
-        try {
-            kek = Cryptox.pbkdf2Sha256(password, salt, iterations);
-            final byte[] wrapped = Cryptox.seal(kek, authenticatedPrologue(prologue), dataKey);
-            System.arraycopy(wrapped, 0, prologue, OFF_WRAP, WRAP_BYTES);
-        } finally {
-            if (kek != null) {
-                Arrays.fill(kek, (byte) 0);
-            }
-        }
+        sealWrap(prologue, kek, dataKey);
         return prologue;
+    }
+
+    private static void sealWrap(final byte[] prologue, final byte[] kek, final byte[] dataKey)
+            throws GeneralSecurityException {
+        final byte[] wrapped = Cryptox.seal(kek, authenticatedPrologue(prologue), dataKey);
+        System.arraycopy(wrapped, 0, prologue, OFF_WRAP, WRAP_BYTES);
     }
 
     private static byte[] authenticatedPrologue(final byte[] prologue) {

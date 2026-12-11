@@ -197,4 +197,6 @@
     <string name="fmt_strike">Сызып тасталған</string>
     <string name="fmt_align_left">Солға туралау</string>
     <string name="fmt_align_right">Оңға туралау</string>
+    <string name="dialog_formatUpgrade_title">Пішімдеуді сақтау керек пе?</string>
+    <string name="dialog_formatUpgrade_message">Пішімделген жазбаларға 4-деректер қорының форматы қажет. Осыдан кейін CryptCage-тің ескі нұсқалары бұл деректер қорын аша алмайды. Мүмкін болса, алдымен резервтік көшірме жасаңыз.</string>
 </resources>

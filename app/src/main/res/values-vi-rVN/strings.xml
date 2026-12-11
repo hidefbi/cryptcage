@@ -197,4 +197,6 @@
     <string name="fmt_strike">Gạch ngang</string>
     <string name="fmt_align_left">Căn trái</string>
     <string name="fmt_align_right">Căn phải</string>
+    <string name="dialog_formatUpgrade_title">Lưu định dạng?</string>
+    <string name="dialog_formatUpgrade_message">Ghi chú có định dạng cần cơ sở dữ liệu định dạng 4. Sau bước này, các phiên bản CryptCage cũ sẽ không mở được cơ sở dữ liệu này. Nếu có thể, hãy sao lưu trước.</string>
 </resources>

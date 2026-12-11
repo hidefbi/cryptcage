@@ -197,4 +197,6 @@
     <string name="fmt_strike">Barré</string>
     <string name="fmt_align_left">Aligner à gauche</string>
     <string name="fmt_align_right">Aligner à droite</string>
+    <string name="dialog_formatUpgrade_title">Enregistrer la mise en forme ?</string>
+    <string name="dialog_formatUpgrade_message">Les notes mises en forme nécessitent le format de base de données 4. Ensuite, les anciennes versions de CryptCage ne pourront plus ouvrir cette base. Sauvegardez d’abord la base si possible.</string>
 </resources>

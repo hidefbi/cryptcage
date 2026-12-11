@@ -197,4 +197,6 @@
     <string name="fmt_strike">Зачёркнутый</string>
     <string name="fmt_align_left">По левому краю</string>
     <string name="fmt_align_right">По правому краю</string>
+    <string name="dialog_formatUpgrade_title">Сохранить форматирование?</string>
+    <string name="dialog_formatUpgrade_message">Отформатированным заметкам нужен формат базы данных 4. После этого старые версии CryptCage не смогут открыть эту базу. Если можно, сначала сделайте резервную копию.</string>
 </resources>
