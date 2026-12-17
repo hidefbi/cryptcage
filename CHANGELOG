@@ -1,4 +1,4 @@
-Unreleased
+2.5.2 (versionCode 29)
 
 * Format bar at the bottom for bold, italic, underline, strikethrough and left or right align. Marks stay hidden. You can still type `++underline++`, `~~strike~~` and `:right ` at the start of a line.
 * The Edit / Preview switch moved to the top bar, and the editor resizes when the keyboard opens.
