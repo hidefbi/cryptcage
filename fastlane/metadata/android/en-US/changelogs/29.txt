@@ -1,0 +1,3 @@
+Format bar at the bottom for bold, italic, underline, strikethrough and alignment. Bold and italic can be combined.
+The Edit / Preview switch moved to the top bar, and the editor resizes when the keyboard opens.
+Saving formatting for the first time upgrades the vault to format 4. Older versions can't open it, so back up first.
